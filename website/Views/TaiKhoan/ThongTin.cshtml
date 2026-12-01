@@ -1,0 +1,84 @@
+@model website.Models.NguoiDung
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active">Tài khoản</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
+                <div style="font-size:4rem;">👤</div>
+                <h5 class="fw-bold mt-2">@Model?.HoTen</h5>
+                <p class="text-muted small">@Model?.Email</p>
+                <span class="badge @(Model?.VaiTro == "Admin" ? "bg-danger" : "bg-primary")">
+                    @(Model?.VaiTro == "Admin" ? "Quản trị viên" : "Khách hàng")
+                </span>
+            </div>
+            <div class="bg-white rounded-3 shadow-sm p-3 mt-3">
+                <a href="/TaiKhoan/ThongTin" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark rounded-2 bg-light mb-1">
+                    <i class="fas fa-user text-danger"></i> Thông tin cá nhân
+                </a>
+                <a href="/GioHang" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark rounded-2 mb-1">
+                    <i class="fas fa-shopping-cart text-danger"></i> Giỏ hàng
+                </a>
+                <a href="/TaiKhoan/DangXuat" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-danger rounded-2">
+                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+
+        <!-- Form thông tin -->
+        <div class="col-md-9">
+            <div class="bg-white rounded-3 shadow-sm p-4">
+                <h4 class="fw-bold mb-4">📝 Cập nhật thông tin</h4>
+                <form asp-action="CapNhatThongTin" asp-controller="TaiKhoan" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="MaNguoiDung" />
+                    <input type="hidden" asp-for="Email" />
+                    <input type="hidden" asp-for="MatKhau" />
+                    <input type="hidden" asp-for="VaiTro" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            <input asp-for="HoTen" class="form-control" placeholder="Nguyễn Văn A" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input value="@Model?.Email" class="form-control" disabled />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input asp-for="SoDienThoai" class="form-control" placeholder="0901234567" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ngày đăng ký</label>
+                            <input value="@Model?.NgayDangKy.ToString("dd/MM/yyyy")" class="form-control" disabled />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ</label>
+                            <textarea asp-for="DiaChi" class="form-control" rows="3" placeholder="Địa chỉ của bạn"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary px-5">
+                            <i class="fas fa-save me-2"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

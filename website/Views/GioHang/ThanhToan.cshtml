@@ -1,0 +1,103 @@
+@model website.Models.GioHangViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+    var diaChi = ViewBag.DiaChi as string ?? "";
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/GioHang">Giỏ hàng</a></li>
+                <li class="breadcrumb-item active">Thanh toán</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-credit-card text-danger me-2"></i>Thanh toán</h2>
+
+    <div class="row g-4">
+        <!-- Form thông tin -->
+        <div class="col-lg-7">
+            <div class="bg-white rounded-3 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">📍 Thông tin giao hàng</h5>
+                <form action="/GioHang/XacNhanThanhToan" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                        <textarea name="diaChi" class="form-control" rows="3"
+                                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"
+                                  required>@diaChi</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ghi chú đơn hàng</label>
+                        <textarea name="ghiChu" class="form-control" rows="2"
+                                  placeholder="Hướng dẫn giao hàng, yêu cầu đặc biệt..."></textarea>
+                    </div>
+
+                    <!-- Phương thức thanh toán -->
+                    <h5 class="fw-bold mb-3 mt-4">💳 Phương thức thanh toán</h5>
+                    <div class="border rounded-3 p-3 mb-2 d-flex align-items-center gap-3 cursor-pointer"
+                         style="cursor:pointer;">
+                        <input type="radio" name="phuongThuc" value="cod" id="cod" checked class="form-check-input" />
+                        <label for="cod" class="d-flex align-items-center gap-2 mb-0 cursor-pointer" style="cursor:pointer;">
+                            <span class="fs-4">🏠</span>
+                            <div>
+                                <div class="fw-semibold">Thanh toán khi nhận hàng (COD)</div>
+                                <small class="text-muted">Trả tiền mặt khi nhận được hàng</small>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="border rounded-3 p-3 mb-2 d-flex align-items-center gap-3">
+                        <input type="radio" name="phuongThuc" value="bank" id="bank" class="form-check-input" />
+                        <label for="bank" class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                            <span class="fs-4">🏦</span>
+                            <div>
+                                <div class="fw-semibold">Chuyển khoản ngân hàng</div>
+                                <small class="text-muted">Thanh toán qua tài khoản ngân hàng</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-lg mt-3">
+                        <i class="fas fa-check-circle me-2"></i>Xác nhận đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tóm tắt -->
+        <div class="col-lg-5">
+            <div class="bg-white rounded-3 shadow-sm p-4">
+                <h5 class="fw-bold mb-3 pb-2 border-bottom">🛒 Đơn hàng của bạn</h5>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2 py-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="@(item.HinhAnh ?? "https://via.placeholder.com/50")"
+                                 class="rounded" style="width:50px;height:50px;object-fit:cover;"
+                                 onerror="this.src='https://via.placeholder.com/50'" />
+                            <div>
+                                <div class="small fw-semibold">@item.TenSanPham</div>
+                                <div class="small text-muted">x@item.SoLuong</div>
+                            </div>
+                        </div>
+                        <span class="text-danger fw-bold small">@item.ThanhTienFormatted</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between mt-3">
+                    <span class="text-muted">Phí vận chuyển:</span>
+                    <span class="text-success fw-bold">Miễn phí</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold fs-5">Tổng cộng:</span>
+                    <span class="fw-bold fs-5 text-danger">@Model.TongTienFormatted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

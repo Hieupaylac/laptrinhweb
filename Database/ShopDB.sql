@@ -1,0 +1,192 @@
+-- =============================================
+-- WEBSITE BÁN HÀNG TRỰC TUYẾN - DATABASE SCRIPT
+-- SQL Server 2019+
+-- =============================================
+
+USE master;
+GO
+
+-- Tạo database nếu chưa có
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'ShopDB')
+BEGIN
+    CREATE DATABASE ShopDB;
+END
+GO
+
+USE ShopDB;
+GO
+
+-- =============================================
+-- BẢNG DANH MỤC SẢN PHẨM
+-- =============================================
+IF OBJECT_ID('dbo.DanhMuc', 'U') IS NOT NULL DROP TABLE dbo.DanhMuc;
+CREATE TABLE DanhMuc (
+    MaDanhMuc   INT IDENTITY(1,1) PRIMARY KEY,
+    TenDanhMuc  NVARCHAR(100) NOT NULL,
+    MoTa        NVARCHAR(500) NULL,
+    HinhAnh     NVARCHAR(255) NULL,
+    TrangThai   BIT DEFAULT 1   -- 1: Hiện, 0: Ẩn
+);
+GO
+
+-- =============================================
+-- BẢNG SẢN PHẨM
+-- =============================================
+IF OBJECT_ID('dbo.SanPham', 'U') IS NOT NULL DROP TABLE dbo.SanPham;
+CREATE TABLE SanPham (
+    MaSanPham   INT IDENTITY(1,1) PRIMARY KEY,
+    MaDanhMuc   INT NOT NULL,
+    TenSanPham  NVARCHAR(200) NOT NULL,
+    MoTa        NVARCHAR(MAX) NULL,
+    Gia         DECIMAL(18,2) NOT NULL DEFAULT 0,
+    SoLuong     INT NOT NULL DEFAULT 0,
+    HinhAnh     NVARCHAR(255) NULL,
+    NgayTao     DATETIME DEFAULT GETDATE(),
+    TrangThai   BIT DEFAULT 1,
+    FOREIGN KEY (MaDanhMuc) REFERENCES DanhMuc(MaDanhMuc)
+);
+GO
+
+-- =============================================
+-- BẢNG NGƯỜI DÙNG
+-- =============================================
+IF OBJECT_ID('dbo.NguoiDung', 'U') IS NOT NULL DROP TABLE dbo.NguoiDung;
+CREATE TABLE NguoiDung (
+    MaNguoiDung INT IDENTITY(1,1) PRIMARY KEY,
+    HoTen       NVARCHAR(100) NOT NULL,
+    Email       VARCHAR(150) NOT NULL UNIQUE,
+    MatKhau     VARCHAR(255) NOT NULL,  -- Lưu dạng hash BCrypt
+    SoDienThoai VARCHAR(15) NULL,
+    DiaChi      NVARCHAR(300) NULL,
+    VaiTro      VARCHAR(20) DEFAULT 'KhachHang', -- 'Admin' / 'KhachHang'
+    NgayDangKy  DATETIME DEFAULT GETDATE(),
+    TrangThai   BIT DEFAULT 1
+);
+GO
+
+-- =============================================
+-- BẢNG GIỎ HÀNG
+-- =============================================
+IF OBJECT_ID('dbo.GioHang', 'U') IS NOT NULL DROP TABLE dbo.GioHang;
+CREATE TABLE GioHang (
+    MaGioHang   INT IDENTITY(1,1) PRIMARY KEY,
+    MaNguoiDung INT NOT NULL,
+    MaSanPham   INT NOT NULL,
+    SoLuong     INT NOT NULL DEFAULT 1,
+    NgayThem    DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
+    FOREIGN KEY (MaSanPham) REFERENCES SanPham(MaSanPham)
+);
+GO
+
+-- =============================================
+-- BẢNG ĐƠN HÀNG
+-- =============================================
+IF OBJECT_ID('dbo.DonHang', 'U') IS NOT NULL DROP TABLE dbo.DonHang;
+CREATE TABLE DonHang (
+    MaDonHang   INT IDENTITY(1,1) PRIMARY KEY,
+    MaNguoiDung INT NOT NULL,
+    NgayDat     DATETIME DEFAULT GETDATE(),
+    TongTien    DECIMAL(18,2) NOT NULL,
+    DiaChi      NVARCHAR(300) NOT NULL,
+    TrangThai   NVARCHAR(50) DEFAULT N'Chờ xác nhận',  -- Chờ xác nhận / Đang giao / Hoàn thành / Hủy
+    GhiChu      NVARCHAR(500) NULL,
+    FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung)
+);
+GO
+
+-- =============================================
+-- BẢNG CHI TIẾT ĐƠN HÀNG
+-- =============================================
+IF OBJECT_ID('dbo.ChiTietDonHang', 'U') IS NOT NULL DROP TABLE dbo.ChiTietDonHang;
+CREATE TABLE ChiTietDonHang (
+    MaChiTiet   INT IDENTITY(1,1) PRIMARY KEY,
+    MaDonHang   INT NOT NULL,
+    MaSanPham   INT NOT NULL,
+    SoLuong     INT NOT NULL,
+    DonGia      DECIMAL(18,2) NOT NULL,
+    FOREIGN KEY (MaDonHang) REFERENCES DonHang(MaDonHang),
+    FOREIGN KEY (MaSanPham) REFERENCES SanPham(MaSanPham)
+);
+GO
+
+-- =============================================
+-- DỮ LIỆU MẪU - DANH MỤC
+-- =============================================
+INSERT INTO DanhMuc (TenDanhMuc, MoTa, HinhAnh) VALUES
+(N'Điện thoại',     N'Điện thoại thông minh các loại',  '/images/cat-phone.jpg'),
+(N'Laptop',         N'Máy tính xách tay',                '/images/cat-laptop.jpg'),
+(N'Phụ kiện',       N'Phụ kiện điện tử đa dạng',         '/images/cat-access.jpg'),
+(N'Thời trang',     N'Quần áo, giày dép thời trang',     '/images/cat-fashion.jpg'),
+(N'Gia dụng',       N'Đồ dùng thiết bị gia đình',        '/images/cat-home.jpg');
+GO
+
+-- =============================================
+-- DỮ LIỆU MẪU - SẢN PHẨM
+-- =============================================
+INSERT INTO SanPham (MaDanhMuc, TenSanPham, MoTa, Gia, SoLuong, HinhAnh) VALUES
+(1, N'iPhone 15 Pro Max', N'Màn hình 6.7", chip A17 Pro, camera 48MP, pin 4422mAh. Thiết kế titan cao cấp.', 34990000, 50, '/images/iphone15.jpg'),
+(1, N'Samsung Galaxy S24 Ultra', N'Màn hình 6.8" Dynamic AMOLED, camera 200MP, bút S Pen tích hợp.', 29990000, 35, '/images/s24ultra.jpg'),
+(1, N'Xiaomi 14 Pro', N'Màn hình LTPO 6.73", chip Snapdragon 8 Gen 3, camera Leica.', 19990000, 40, '/images/xiaomi14.jpg'),
+(2, N'MacBook Pro M3', N'Chip M3 Pro, RAM 18GB, SSD 512GB, màn hình Liquid Retina XDR 14.2".', 54990000, 20, '/images/macbook-m3.jpg'),
+(2, N'Dell XPS 15', N'Intel Core i9, RAM 32GB, SSD 1TB, màn hình OLED 4K 15.6".', 49990000, 15, '/images/dell-xps.jpg'),
+(2, N'ASUS ROG Zephyrus G14', N'AMD Ryzen 9, RTX 4060, RAM 16GB, màn hình 165Hz. Gaming laptop siêu mỏng.', 32990000, 25, '/images/asus-rog.jpg'),
+(3, N'AirPods Pro 2', N'Chống ồn chủ động ANC, chip H2, chống nước IPX4, âm thanh không gian.', 6490000, 60, '/images/airpods.jpg'),
+(3, N'Chuột Logitech MX Master 3', N'Chuột không dây cao cấp, MagSpeed cuộn vô cực, pin 70 ngày.', 2290000, 80, '/images/mx-master.jpg'),
+(4, N'Áo Polo Nam Cao Cấp', N'Chất liệu cotton pique cao cấp, thoáng mát, phù hợp đi làm và dạo phố.', 450000, 200, '/images/polo-shirt.jpg'),
+(4, N'Giày Sneaker Nike Air Max', N'Đế air êm ái, thiết kế thể thao hiện đại, nhiều màu sắc tùy chọn.', 2990000, 100, '/images/nike-airmax.jpg'),
+(5, N'Nồi Cơm Điện Panasonic 1.8L', N'Công nghệ nấu fuzzy logic, giữ ấm 24h, lòng nồi chống dính.', 1290000, 70, '/images/panasonic-rice.jpg'),
+(5, N'Máy Lọc Không Khí Xiaomi 4', N'CADR 400 m³/h, lọc 3 lớp HEPA, PM2.5 siêu nhạy, điều khiển app.', 3490000, 30, '/images/xiaomi-air.jpg');
+GO
+
+-- =============================================
+-- DỮ LIỆU MẪU - ADMIN (mật khẩu: Admin@123)
+-- =============================================
+INSERT INTO NguoiDung (HoTen, Email, MatKhau, SoDienThoai, DiaChi, VaiTro) VALUES
+(N'Quản Trị Viên', 'admin@shop.com', '$2a$11$rBnfNbCsA0dJIXFDwXeE.OqIzGkp2j0wF1yH3mDkZLaHhHSwW.9e6', '0901234567', N'123 Nguyễn Huệ, Q.1, TP.HCM', 'Admin');
+GO
+
+-- =============================================
+-- STORED PROCEDURES
+-- =============================================
+
+-- Lấy danh sách sản phẩm theo danh mục
+CREATE OR ALTER PROCEDURE sp_GetSanPhamByDanhMuc
+    @MaDanhMuc INT = NULL,
+    @TuKhoa NVARCHAR(200) = NULL
+AS
+BEGIN
+    SELECT sp.*, dm.TenDanhMuc
+    FROM SanPham sp
+    INNER JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc
+    WHERE sp.TrangThai = 1
+      AND (@MaDanhMuc IS NULL OR sp.MaDanhMuc = @MaDanhMuc)
+      AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%')
+    ORDER BY sp.NgayTao DESC;
+END
+GO
+
+-- Đăng ký người dùng
+CREATE OR ALTER PROCEDURE sp_DangKyNguoiDung
+    @HoTen NVARCHAR(100),
+    @Email VARCHAR(150),
+    @MatKhau VARCHAR(255),
+    @SoDienThoai VARCHAR(15),
+    @DiaChi NVARCHAR(300)
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM NguoiDung WHERE Email = @Email)
+    BEGIN
+        SELECT -1 AS KetQua, N'Email đã được sử dụng' AS ThongBao;
+        RETURN;
+    END
+
+    INSERT INTO NguoiDung (HoTen, Email, MatKhau, SoDienThoai, DiaChi)
+    VALUES (@HoTen, @Email, @MatKhau, @SoDienThoai, @DiaChi);
+
+    SELECT SCOPE_IDENTITY() AS KetQua, N'Đăng ký thành công' AS ThongBao;
+END
+GO
+
+PRINT N'✅ Database ShopDB đã được tạo thành công!';
+GO

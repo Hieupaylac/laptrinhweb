@@ -1,0 +1,149 @@
+@model website.Models.SanPham
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    var lienQuan = ViewBag.SanPhamLienQuan as List<website.Models.SanPham> ?? new();
+}
+
+<!-- Breadcrumb -->
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/SanPham">Sản phẩm</a></li>
+                <li class="breadcrumb-item"><a href="/SanPham?maDanhMuc=@Model.MaDanhMuc">@Model.TenDanhMuc</a></li>
+                <li class="breadcrumb-item active">@Model.TenSanPham</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Hình ảnh sản phẩm -->
+        <div class="col-md-5">
+            <div class="bg-white rounded-3 p-3 shadow-sm">
+                <img src="@(Model.HinhAnh ?? "https://via.placeholder.com/500x400?text=No+Image")"
+                     alt="@Model.TenSanPham"
+                     class="img-fluid rounded-3 w-100"
+                     style="max-height:420px; object-fit:contain;"
+                     onerror="this.src='https://via.placeholder.com/500x400?text=No+Image'" />
+            </div>
+        </div>
+
+        <!-- Thông tin sản phẩm -->
+        <div class="col-md-7">
+            <div class="bg-white rounded-3 p-4 shadow-sm h-100">
+                <span class="badge bg-danger mb-2">@Model.TenDanhMuc</span>
+                <h2 class="fw-bold">@Model.TenSanPham</h2>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="text-warning">★★★★★</div>
+                    <span class="text-muted small">(128 đánh giá)</span>
+                    @if (Model.SoLuong > 0)
+                    {
+                        <span class="badge bg-success">Còn hàng (@Model.SoLuong)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Hết hàng</span>
+                    }
+                </div>
+
+                <div class="price-tag mb-3" style="font-size:2rem;">
+                    @Model.GiaFormatted
+                </div>
+
+                <hr />
+
+                <p class="text-muted">@Model.MoTa</p>
+
+                <hr />
+
+                <!-- Chọn số lượng -->
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <label class="fw-semibold">Số lượng:</label>
+                    <div class="input-group" style="width:140px;">
+                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)">−</button>
+                        <input type="number" id="qty" value="1" min="1" max="@Model.SoLuong" class="form-control text-center" />
+                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+
+                <!-- Nút mua -->
+                <div class="d-flex gap-3">
+                    <button class="btn btn-primary btn-lg flex-grow-1"
+                            @(Model.SoLuong == 0 ? "disabled" : "")
+                            onclick="themVaoGio(@Model.MaSanPham, parseInt(document.getElementById('qty').value))">
+                        <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
+                    </button>
+                    <a href="/GioHang/ThanhToan" class="btn btn-warning btn-lg px-4 fw-bold">
+                        Mua ngay
+                    </a>
+                </div>
+
+                <!-- Lợi ích -->
+                <div class="mt-4 p-3 bg-light rounded-3">
+                    <div class="row g-2 text-center">
+                        <div class="col-4">
+                            <i class="fas fa-shipping-fast text-primary mb-1"></i>
+                            <div class="small">Giao hàng<br/>toàn quốc</div>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-undo text-success mb-1"></i>
+                            <div class="small">Đổi trả<br/>30 ngày</div>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shield-alt text-warning mb-1"></i>
+                            <div class="small">Bảo hành<br/>chính hãng</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sản phẩm liên quan -->
+    @if (lienQuan.Any())
+    {
+        <div class="mt-5">
+            <h4 class="section-title">Sản phẩm liên quan</h4>
+            <div class="row g-3">
+                @foreach (var sp in lienQuan)
+                {
+                    <div class="col-6 col-md-3">
+                        <div class="product-card card position-relative">
+                            <a href="/SanPham/ChiTiet/@sp.MaSanPham">
+                                <div class="card-img-wrap" style="height:160px;">
+                                    <img src="@(sp.HinhAnh ?? "https://via.placeholder.com/280x160?text=No+Image")"
+                                         alt="@sp.TenSanPham"
+                                         onerror="this.src='https://via.placeholder.com/280x160?text=No+Image'" />
+                                </div>
+                            </a>
+                            <div class="card-body">
+                                <h6 class="card-title">@sp.TenSanPham</h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="price-tag">@sp.GiaFormatted</span>
+                                    <button class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham)">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function changeQty(delta) {
+            const inp = document.getElementById('qty');
+            const val = parseInt(inp.value) + delta;
+            const max = parseInt(inp.max) || 999;
+            if (val >= 1 && val <= max) inp.value = val;
+        }
+    </script>
+}
