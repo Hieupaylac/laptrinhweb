@@ -9,7 +9,7 @@
             <div class="auth-card">
                 <div class="text-center mb-4">
                     <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-4 text-white"
-                         style="width:56px;height:56px;background:linear-gradient(135deg,#e11d48,#f97316);font-size:1.5rem;">
+                         style="width:56px;height:56px;background:linear-gradient(135deg,#047857,#10b981);font-size:1.5rem;" aria-hidden="true">
                         <i class="fas fa-user-plus"></i>
                     </div>
                     <h3 class="fw-bold mb-1">Tạo tài khoản mới</h3>
@@ -59,8 +59,8 @@
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
                             <input asp-for="MatKhau" type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" id="matKhau" />
-                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('matKhau', this)">
-                                <i class="fas fa-eye"></i>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('matKhau', this)" aria-label="Hiện hoặc ẩn mật khẩu">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
                             </button>
                         </div>
                         <span asp-validation-for="MatKhau" class="text-danger small"></span>
@@ -71,8 +71,8 @@
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
                             <input asp-for="XacNhanMatKhau" type="password" class="form-control" placeholder="Nhập lại mật khẩu" id="xacNhanMK" />
-                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('xacNhanMK', this)">
-                                <i class="fas fa-eye"></i>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePass('xacNhanMK', this)" aria-label="Hiện hoặc ẩn xác nhận mật khẩu">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
                             </button>
                         </div>
                         <span asp-validation-for="XacNhanMatKhau" class="text-danger small"></span>

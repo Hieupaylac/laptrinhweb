@@ -76,8 +76,8 @@
                             </a>
                             <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
                                 <span class="price-tag">@sp.GiaFormatted</span>
-                                <button class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham)" @(sp.SoLuong == 0 ? "disabled" : "")>
-                                    <i class="fas fa-cart-plus"></i>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham, 1, this)" aria-label="Thêm @sp.TenSanPham vào giỏ hàng" @(sp.SoLuong == 0 ? "disabled" : "")>
+                                    <i class="fas fa-cart-plus" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>

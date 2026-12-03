@@ -18,6 +18,7 @@ namespace website.Controllers
         {
             int soMoiTrang = 9;
             if (trang < 1) trang = 1;
+            tuKhoa = string.IsNullOrWhiteSpace(tuKhoa) ? null : tuKhoa.Trim();
 
             var danhMucs = await _db.QueryAsync<DanhMuc>(
                 @"SELECT dm.*, COUNT(sp.MaSanPham) AS SoSanPham
@@ -55,14 +56,16 @@ namespace website.Controllers
                                AND (@MaDanhMuc IS NULL OR sp.MaDanhMuc = @MaDanhMuc)
                                AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%' OR sp.MoTa LIKE '%' + @TuKhoa + '%')";
 
-            var param = new { MaDanhMuc = maDanhMuc, TuKhoa = tuKhoa, Offset = (trang - 1) * soMoiTrang, PageSize = soMoiTrang };
             var paramCount = new { MaDanhMuc = maDanhMuc, TuKhoa = tuKhoa };
-
-            var sanPhams = await _db.QueryAsync<SanPham>(sql, param);
             var tongSo = await _db.ExecuteScalarAsync<int>(countSql, paramCount);
+            int tongTrang = (int)Math.Ceiling((double)tongSo / soMoiTrang);
+            if (tongTrang > 0 && trang > tongTrang) trang = tongTrang;
+
+            var param = new { MaDanhMuc = maDanhMuc, TuKhoa = tuKhoa, Offset = (trang - 1) * soMoiTrang, PageSize = soMoiTrang };
+            var sanPhams = await _db.QueryAsync<SanPham>(sql, param);
 
             ViewBag.TrangHienTai = trang;
-            ViewBag.TongTrang = (int)Math.Ceiling((double)tongSo / soMoiTrang);
+            ViewBag.TongTrang = tongTrang;
             ViewBag.TongSo = tongSo;
 
             return View(sanPhams.ToList());

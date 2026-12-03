@@ -26,14 +26,14 @@
                 <form action="/GioHang/XacNhanThanhToan" method="post">
                     @Html.AntiForgeryToken()
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Địa chỉ nhận hàng <span class="text-danger">*</span></label>
-                        <textarea name="diaChi" class="form-control" rows="3"
+                        <label for="diaChiInput" class="form-label fw-semibold">Địa chỉ nhận hàng <span class="text-danger">*</span></label>
+                        <textarea id="diaChiInput" name="diaChi" class="form-control" rows="3"
                                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"
                                   required>@diaChi</textarea>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Ghi chú đơn hàng</label>
-                        <textarea name="ghiChu" class="form-control" rows="2"
+                        <label for="ghiChuInput" class="form-label fw-semibold">Ghi chú đơn hàng</label>
+                        <textarea id="ghiChuInput" name="ghiChu" class="form-control" rows="2"
                                   placeholder="Hướng dẫn giao hàng, giờ nhận hàng..."></textarea>
                     </div>
 

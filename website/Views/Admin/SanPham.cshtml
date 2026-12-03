@@ -57,15 +57,16 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                aria-label="Chỉnh sửa @sp.TenSanPham"
                                                 onclick='openEditModal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(sp)))'>
-                                            <i class="fas fa-edit"></i>
+                                            <i class="fas fa-edit" aria-hidden="true"></i>
                                         </button>
                                         <form asp-action="XoaSanPham" asp-controller="Admin" method="post" class="d-inline"
                                               onsubmit="return confirm('Xác nhận xóa/ẩn sản phẩm này?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@sp.MaSanPham" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="fas fa-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Xóa @sp.TenSanPham">
+                                                <i class="fas fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </td>
@@ -93,11 +94,11 @@
                     <input type="hidden" name="MaSanPham" id="spId" value="0" />
                     <div class="row g-3">
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold">Tên sản phẩm *</label>
+                            <label for="spTen" class="form-label fw-semibold">Tên sản phẩm *</label>
                             <input type="text" name="TenSanPham" id="spTen" class="form-control" required />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Danh mục *</label>
+                            <label for="spDanhMuc" class="form-label fw-semibold">Danh mục *</label>
                             <select name="MaDanhMuc" id="spDanhMuc" class="form-select" required>
                                 @foreach (var dm in danhMucs)
                                 {
@@ -106,30 +107,30 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Giá (VNĐ) *</label>
+                            <label for="spGia" class="form-label fw-semibold">Giá (VNĐ) *</label>
                             <input type="number" name="Gia" id="spGia" class="form-control" min="0" step="1000" required />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Số lượng *</label>
+                            <label for="spSoLuong" class="form-label fw-semibold">Số lượng *</label>
                             <input type="number" name="SoLuong" id="spSoLuong" class="form-control" min="0" required />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Trạng thái</label>
+                            <label for="spTrangThai" class="form-label fw-semibold">Trạng thái</label>
                             <select name="TrangThai" id="spTrangThai" class="form-select">
                                 <option value="true">Hiển thị</option>
                                 <option value="false">Ẩn</option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Upload hình ảnh mới (lưu vào wwwroot/images)</label>
-                            <input type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
+                            <label for="spFile" class="form-label fw-semibold">Upload hình ảnh mới (lưu vào wwwroot/images)</label>
+                            <input id="spFile" type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
+                            <label for="spHinhAnh" class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
                             <input type="text" name="HinhAnh" id="spHinhAnh" class="form-control" placeholder="/images/ten-anh.jpg" />
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Mô tả</label>
+                            <label for="spMoTa" class="form-label fw-semibold">Mô tả</label>
                             <textarea name="MoTa" id="spMoTa" class="form-control" rows="3"></textarea>
                         </div>
                     </div>

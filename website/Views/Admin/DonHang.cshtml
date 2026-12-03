@@ -24,12 +24,13 @@
                         <table class="table align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Mã</th>
-                                    <th>Khách hàng</th>
-                                    <th>Địa chỉ</th>
-                                    <th>Ngày đặt</th>
-                                    <th>Tổng tiền</th>
-                                    <th>Trạng thái</th>
+                                    <th scope="col">Mã</th>
+                                    <th scope="col">Khách hàng</th>
+                                    <th scope="col">Địa chỉ & Ghi chú</th>
+                                    <th scope="col">Ngày đặt</th>
+                                    <th scope="col">Tổng tiền</th>
+                                    <th scope="col">Trạng thái</th>
+                                    <th scope="col" class="text-end">Chi tiết</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -41,20 +42,34 @@
                                             <div class="fw-semibold">@dh.TenKhachHang</div>
                                             <small class="text-muted">@dh.EmailKhachHang</small>
                                         </td>
-                                        <td class="small">@dh.DiaChi</td>
+                                        <td class="small">
+                                            <div>@dh.DiaChi</div>
+                                            @if (!string.IsNullOrEmpty(dh.GhiChu))
+                                            {
+                                                <div class="text-muted">@dh.GhiChu</div>
+                                            }
+                                        </td>
                                         <td class="small">@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
-                                        <td class="text-danger fw-bold">@dh.TongTienFormatted</td>
+                                        <td class="text-accent fw-bold">@dh.TongTienFormatted</td>
                                         <td>
                                             <form asp-action="CapNhatTrangThaiDon" asp-controller="Admin" method="post" class="d-flex gap-1">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="maDonHang" value="@dh.MaDonHang" />
-                                                <select name="trangThai" class="form-select form-select-sm" onchange="this.form.submit()">
+                                                <label for="status-@dh.MaDonHang" class="visually-hidden">Trạng thái đơn #@dh.MaDonHang</label>
+                                                <select id="status-@dh.MaDonHang" name="trangThai" class="form-select form-select-sm" onchange="this.form.submit()">
                                                     @foreach (var tt in trangThais)
                                                     {
                                                         <option value="@tt" selected="@(dh.TrangThai == tt)">@tt</option>
                                                     }
                                                 </select>
                                             </form>
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    onclick="xemChiTiet(@dh.MaDonHang)"
+                                                    aria-label="Xem chi tiết đơn #@dh.MaDonHang">
+                                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 }
@@ -66,3 +81,49 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Chi tiết đơn hàng -->
+<div class="modal fade" id="orderDetailModal" tabindex="-1" aria-labelledby="orderDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="orderDetailTitle">Chi tiết đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="orderDetailBody">
+                <p class="text-muted mb-0">Đang tải...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const detailModal = new bootstrap.Modal(document.getElementById('orderDetailModal'));
+        function xemChiTiet(id) {
+            document.getElementById('orderDetailTitle').textContent = `Chi tiết đơn hàng #${id}`;
+            const body = document.getElementById('orderDetailBody');
+            body.innerHTML = '<p class="text-muted mb-0">Đang tải...</p>';
+            detailModal.show();
+
+            fetch(`/Admin/ChiTietDonHang/${id}`)
+                .then(r => r.json())
+                .then(items => {
+                    if (!items.length) {
+                        body.innerHTML = '<p class="text-muted mb-0">Không có dữ liệu chi tiết.</p>';
+                        return;
+                    }
+                    const rows = items.map(it => `
+                        <tr>
+                            <td><img src="${it.hinhAnh || '/images/no-image.svg'}" alt="" class="rounded border" style="width:48px;height:48px;object-fit:cover;" onerror="this.src='/images/no-image.svg'" /></td>
+                            <td class="fw-semibold">${it.tenSanPham}</td>
+                            <td>${it.soLuong}</td>
+                            <td>${it.donGiaFormatted}</td>
+                            <td class="fw-bold text-accent">${it.thanhTienFormatted}</td>
+                        </tr>`).join('');
+                    body.innerHTML = `<div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Ảnh</th><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                })
+                .catch(() => { body.innerHTML = '<p class="text-danger mb-0">Không tải được chi tiết đơn hàng.</p>'; });
+        }
+    </script>
+}

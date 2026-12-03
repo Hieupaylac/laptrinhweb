@@ -47,8 +47,9 @@
                         <input type="hidden" name="maDanhMuc" value="@ViewBag.MaDanhMucHienTai" />
                     }
                     <input type="hidden" name="sapXep" value="@sapXep" />
-                    <input class="form-control mb-2" type="text" name="tuKhoa" placeholder="Nhập tên sản phẩm..." value="@ViewBag.TuKhoa" />
-                    <button class="btn btn-primary w-100" type="submit"><i class="fas fa-search me-2"></i>Tìm kiếm</button>
+                    <label for="sideSearchInput" class="visually-hidden">Từ khóa tìm kiếm</label>
+                    <input id="sideSearchInput" class="form-control mb-2" type="text" name="tuKhoa" placeholder="Nhập tên sản phẩm..." value="@ViewBag.TuKhoa" />
+                    <button class="btn btn-primary w-100" type="submit"><i class="fas fa-search me-2" aria-hidden="true"></i>Tìm kiếm</button>
                 </form>
             </div>
         </div>
@@ -76,8 +77,8 @@
                     {
                         <input type="hidden" name="tuKhoa" value="@ViewBag.TuKhoa" />
                     }
-                    <label class="small text-muted text-nowrap mb-0">Sắp xếp:</label>
-                    <select name="sapXep" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                    <label for="sortSelect" class="small text-muted text-nowrap mb-0">Sắp xếp:</label>
+                    <select id="sortSelect" name="sapXep" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
                         <option value="moi" selected="@(sapXep == "moi")">Mới nhất</option>
                         <option value="gia-tang" selected="@(sapXep == "gia-tang")">Giá thấp đến cao</option>
                         <option value="gia-giam" selected="@(sapXep == "gia-giam")">Giá cao đến thấp</option>
@@ -116,10 +117,12 @@
                                     <small class="text-muted mb-2">Còn @sp.SoLuong sản phẩm</small>
                                     <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
                                         <span class="price-tag">@sp.GiaFormatted</span>
-                                        <button class="btn btn-primary btn-sm px-3"
-                                                onclick="themVaoGio(@sp.MaSanPham)"
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm px-3"
+                                                onclick="themVaoGio(@sp.MaSanPham, 1, this)"
+                                                aria-label="Thêm @sp.TenSanPham vào giỏ hàng"
                                                 @(sp.SoLuong == 0 ? "disabled" : "")>
-                                            <i class="fas fa-cart-plus"></i>
+                                            <i class="fas fa-cart-plus" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </div>

@@ -50,24 +50,27 @@
                             <form action="/GioHang/CapNhat" method="post" class="d-flex align-items-center gap-2">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="maSanPham" value="@item.MaSanPham" />
-                                <div class="input-group" style="width:115px;">
+                                <div class="input-group" style="width:128px;">
                                     <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            aria-label="Giảm số lượng @item.TenSanPham"
                                             onclick="this.nextElementSibling.stepDown();this.closest('form').submit()">−</button>
-                                    <input type="number" name="soLuong" value="@item.SoLuong" min="1" max="99"
+                                    <label for="qty-@item.MaSanPham" class="visually-hidden">Số lượng @item.TenSanPham</label>
+                                    <input id="qty-@item.MaSanPham" type="number" name="soLuong" value="@item.SoLuong" min="1" max="99"
                                            class="form-control form-control-sm text-center"
                                            onchange="this.closest('form').submit()" />
                                     <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            aria-label="Tăng số lượng @item.TenSanPham"
                                             onclick="this.previousElementSibling.stepUp();this.closest('form').submit()">+</button>
                                 </div>
                             </form>
-                            <div class="text-danger fw-bold" style="min-width:110px; text-align:right;">
+                            <div class="text-accent fw-bold" style="min-width:110px; text-align:right;">
                                 @item.ThanhTienFormatted
                             </div>
                             <form action="/GioHang/Xoa" method="post">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="maSanPham" value="@item.MaSanPham" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Xóa">
-                                    <i class="fas fa-trash"></i>
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" aria-label="Xóa @item.TenSanPham khỏi giỏ" title="Xóa">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </div>

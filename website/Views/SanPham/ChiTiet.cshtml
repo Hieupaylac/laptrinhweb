@@ -69,25 +69,25 @@
 
                 <!-- Chọn số lượng -->
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <label class="fw-semibold mb-0">Số lượng:</label>
-                    <div class="input-group" style="width:140px;">
-                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)">−</button>
+                    <label for="qty" class="fw-semibold mb-0">Số lượng:</label>
+                    <div class="input-group" style="width:156px;">
+                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)" aria-label="Giảm số lượng">−</button>
                         <input type="number" id="qty" value="1" min="1" max="@Model.SoLuong" class="form-control text-center" />
-                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(1)">+</button>
+                        <button class="btn btn-outline-secondary" type="button" onclick="changeQty(1)" aria-label="Tăng số lượng">+</button>
                     </div>
                 </div>
 
                 <!-- Nút mua -->
                 <div class="d-flex flex-wrap gap-3">
-                    <button class="btn btn-primary btn-lg flex-grow-1"
+                    <button type="button" class="btn btn-primary btn-lg flex-grow-1"
                             @(Model.SoLuong == 0 ? "disabled" : "")
-                            onclick="themVaoGio(@Model.MaSanPham, parseInt(document.getElementById('qty').value))">
-                        <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
+                            onclick="themVaoGio(@Model.MaSanPham, parseInt(document.getElementById('qty').value), this)">
+                        <i class="fas fa-cart-plus me-2" aria-hidden="true"></i>Thêm vào giỏ hàng
                     </button>
-                    <button class="btn btn-dark btn-lg px-4 fw-bold"
+                    <button type="button" class="btn btn-accent btn-lg px-4"
                             @(Model.SoLuong == 0 ? "disabled" : "")
                             onclick="muaNgay(@Model.MaSanPham)">
-                        <i class="fas fa-bolt me-2 text-warning"></i>Mua ngay
+                        <i class="fas fa-bolt me-2" aria-hidden="true"></i>Mua ngay
                     </button>
                 </div>
 
@@ -134,8 +134,8 @@
                                 </a>
                                 <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
                                     <span class="price-tag">@sp.GiaFormatted</span>
-                                    <button class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham)">
-                                        <i class="fas fa-cart-plus"></i>
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham, 1, this)" aria-label="Thêm @sp.TenSanPham vào giỏ hàng">
+                                        <i class="fas fa-cart-plus" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </div>

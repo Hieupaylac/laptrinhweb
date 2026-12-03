@@ -54,7 +54,7 @@ namespace website.Controllers
                     DiaChi = model.DiaChi?.Trim()
                 });
 
-            TempData["Success"] = $"🎉 Chào mừng {model.HoTen}! Đăng ký thành công. Vui lòng đăng nhập.";
+            TempData["Success"] = $"Chào mừng {model.HoTen}! Đăng ký thành công. Vui lòng đăng nhập.";
             return RedirectToAction("DangNhap");
         }
 
@@ -153,13 +153,20 @@ namespace website.Controllers
             var userId = HttpContext.Session.GetString("UserId");
             if (userId == null) return RedirectToAction("DangNhap");
 
+            if (string.IsNullOrWhiteSpace(model.HoTen))
+            {
+                TempData["Error"] = "Họ và tên không được để trống.";
+                return RedirectToAction("ThongTin");
+            }
+
+            string hoTen = model.HoTen.Trim();
             await _db.ExecuteAsync(
                 @"UPDATE NguoiDung SET HoTen=@HoTen, SoDienThoai=@SoDienThoai, DiaChi=@DiaChi
                   WHERE MaNguoiDung=@MaNguoiDung",
-                new { model.HoTen, model.SoDienThoai, model.DiaChi, MaNguoiDung = int.Parse(userId) });
+                new { HoTen = hoTen, SoDienThoai = model.SoDienThoai?.Trim(), DiaChi = model.DiaChi?.Trim(), MaNguoiDung = int.Parse(userId) });
 
-            HttpContext.Session.SetString("UserName", model.HoTen);
-            HttpContext.Session.SetString("UserDiaChi", model.DiaChi ?? "");
+            HttpContext.Session.SetString("UserName", hoTen);
+            HttpContext.Session.SetString("UserDiaChi", model.DiaChi?.Trim() ?? "");
             TempData["Success"] = "Cập nhật thông tin thành công!";
             return RedirectToAction("ThongTin");
         }
@@ -188,7 +195,14 @@ namespace website.Controllers
                 "SELECT * FROM NguoiDung WHERE MaNguoiDung = @Id",
                 new { Id = uid });
 
-            if (user == null || !BCrypt.Net.BCrypt.Verify(matKhauCu ?? "", user.MatKhau))
+            bool ok = false;
+            if (user != null)
+            {
+                try { ok = BCrypt.Net.BCrypt.Verify(matKhauCu ?? "", user.MatKhau); }
+                catch { ok = false; }
+            }
+
+            if (!ok)
             {
                 TempData["Error"] = "Mật khẩu hiện tại không đúng.";
                 return RedirectToAction("ThongTin");

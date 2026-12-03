@@ -51,15 +51,16 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                aria-label="Chỉnh sửa danh mục @dm.TenDanhMuc"
                                                 onclick='openEditCatModal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(dm)))'>
-                                            <i class="fas fa-edit"></i>
+                                            <i class="fas fa-edit" aria-hidden="true"></i>
                                         </button>
                                         <form asp-action="XoaDanhMuc" asp-controller="Admin" method="post" class="d-inline"
                                               onsubmit="return confirm('Xác nhận xóa/ẩn danh mục này?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@dm.MaDanhMuc" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="fas fa-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Xóa danh mục @dm.TenDanhMuc">
+                                                <i class="fas fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </td>
@@ -86,23 +87,23 @@
                 <div class="modal-body d-grid gap-3">
                     <input type="hidden" name="MaDanhMuc" id="dmId" value="0" />
                     <div>
-                        <label class="form-label fw-semibold">Tên danh mục *</label>
+                        <label for="dmTen" class="form-label fw-semibold">Tên danh mục *</label>
                         <input type="text" name="TenDanhMuc" id="dmTen" class="form-control" required />
                     </div>
                     <div>
-                        <label class="form-label fw-semibold">Mô tả</label>
+                        <label for="dmMoTa" class="form-label fw-semibold">Mô tả</label>
                         <textarea name="MoTa" id="dmMoTa" class="form-control" rows="2"></textarea>
                     </div>
                     <div>
-                        <label class="form-label fw-semibold">Upload hình ảnh</label>
-                        <input type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
+                        <label for="dmFile" class="form-label fw-semibold">Upload hình ảnh</label>
+                        <input id="dmFile" type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
                     </div>
                     <div>
-                        <label class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
+                        <label for="dmHinhAnh" class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
                         <input type="text" name="HinhAnh" id="dmHinhAnh" class="form-control" placeholder="/images/cat-name.jpg" />
                     </div>
                     <div>
-                        <label class="form-label fw-semibold">Trạng thái</label>
+                        <label for="dmTrangThai" class="form-label fw-semibold">Trạng thái</label>
                         <select name="TrangThai" id="dmTrangThai" class="form-select">
                             <option value="true">Hiển thị</option>
                             <option value="false">Ẩn</option>

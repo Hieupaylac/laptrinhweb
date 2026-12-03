@@ -1,8 +1,21 @@
-﻿@{
+﻿@using System.Text.Json
+@using website.Models
+@{
     var userId = Context.Session.GetString("UserId");
     var userName = Context.Session.GetString("UserName");
     var userRole = Context.Session.GetString("UserRole");
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    int cartCount = 0;
+    var cartJson = Context.Session.GetString("GioHang");
+    if (!string.IsNullOrEmpty(cartJson))
+    {
+        try
+        {
+            cartCount = JsonSerializer.Deserialize<List<GioHangItem>>(cartJson)?.Count ?? 0;
+        }
+        catch { cartCount = 0; }
+    }
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -15,114 +28,122 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Google Fonts: Rubik & Nunito Sans (ui-ux-pro-max typography) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <!-- Custom CSS -->
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>
-                <i class="fas fa-phone-alt me-1"></i> Hotline: <strong>1800 1234</strong>
-                <span class="mx-2 d-none d-sm-inline">|</span>
-                <span class="d-none d-sm-inline"><i class="fas fa-truck me-1"></i> Miễn phí giao hàng đơn từ 500K</span>
+                <i class="fas fa-phone-alt me-1" aria-hidden="true"></i> Hotline: <strong>1800 1234</strong>
+                <span class="mx-2 d-none d-sm-inline" aria-hidden="true">|</span>
+                <span class="d-none d-sm-inline"><i class="fas fa-truck me-1" aria-hidden="true"></i> Miễn phí giao hàng đơn từ 500K</span>
             </span>
-            <span class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center gap-2 flex-wrap">
                 @if (userId != null)
                 {
                     <span>Xin chào, <strong>@userName</strong></span>
                     @if (userRole == "Admin")
                     {
-                        <span class="badge bg-danger">Admin</span>
-                        <a href="/Admin" class="fw-semibold text-warning"><i class="fas fa-sliders-h me-1"></i>Quản trị</a>
+                        <span class="badge bg-warning text-dark">Admin</span>
+                        <a href="/Admin"><i class="fas fa-sliders-h me-1" aria-hidden="true"></i>Quản trị</a>
                     }
-                    <span>|</span>
-                    <a href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1"></i>Tài khoản</a>
-                    <span>|</span>
-                    <a href="/TaiKhoan/DangXuat"><i class="fas fa-sign-out-alt me-1"></i>Đăng xuất</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1" aria-hidden="true"></i>Tài khoản</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="/TaiKhoan/DangXuat"><i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i>Đăng xuất</a>
                 }
                 else
                 {
-                    <a href="/TaiKhoan/DangNhap"><i class="fas fa-sign-in-alt me-1"></i>Đăng nhập</a>
-                    <span>|</span>
-                    <a href="/TaiKhoan/DangKy"><i class="fas fa-user-plus me-1"></i>Đăng ký</a>
+                    <a href="/TaiKhoan/DangNhap"><i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i>Đăng nhập</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="/TaiKhoan/DangKy"><i class="fas fa-user-plus me-1" aria-hidden="true"></i>Đăng ký</a>
                 }
             </span>
         </div>
     </div>
 
     <!-- Main Navbar -->
-    <nav class="navbar navbar-expand-lg main-navbar">
+    <nav class="navbar navbar-expand-lg main-navbar" aria-label="Điều hướng chính">
         <div class="container gap-3">
-            <!-- Logo -->
             <a class="brand-logo" href="/">
-                <span class="brand-icon"><i class="fas fa-shopping-bag"></i></span>
+                <span class="brand-icon" aria-hidden="true"><i class="fas fa-shopping-bag"></i></span>
                 <span>Shop<span class="accent">VN</span></span>
             </a>
 
             <!-- Mobile actions -->
             <div class="d-flex align-items-center gap-2 d-lg-none ms-auto">
-                <a href="/GioHang" class="btn-cart-nav" aria-label="Giỏ hàng">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="cart-badge" id="cartCountMobile">0</span>
+                <a href="/GioHang" class="btn-cart-nav" aria-label="Giỏ hàng (@cartCount sản phẩm)">
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                    <span class="cart-badge" id="cartCountMobile">@cartCount</span>
                 </a>
-                <button class="navbar-toggler border-0 bg-light rounded-3 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <button class="navbar-toggler border-0 bg-light rounded-3 p-2" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu điều hướng">
                     <span class="navbar-toggler-icon"></span>
                 </button>
             </div>
 
             <div class="collapse navbar-collapse" id="mainNav">
-                <!-- Search -->
-                <form class="d-flex flex-grow-1 my-2 my-lg-0 mx-lg-3 search-group" action="/SanPham" method="get">
-                    <input class="form-control" type="search" name="tuKhoa" placeholder="Tìm điện thoại, laptop, phụ kiện..." value="@Context.Request.Query["tuKhoa"]" />
+                <form class="d-flex flex-grow-1 my-2 my-lg-0 mx-lg-3 search-group" action="/SanPham" method="get" role="search">
+                    <label for="navSearchInput" class="visually-hidden">Tìm kiếm sản phẩm</label>
+                    <input id="navSearchInput" class="form-control" type="search" name="tuKhoa"
+                           placeholder="Tìm điện thoại, laptop, phụ kiện..."
+                           value="@Context.Request.Query["tuKhoa"]" />
                     <button class="btn btn-search" type="submit" aria-label="Tìm kiếm">
-                        <i class="fas fa-search"></i>
+                        <i class="fas fa-search" aria-hidden="true"></i>
                     </button>
                 </form>
 
-                <!-- Nav links -->
                 <ul class="navbar-nav align-items-lg-center gap-1 ms-auto">
                     <li class="nav-item">
                         <a class="nav-link @(currentController == "Home" ? "active" : "")" href="/">
-                            <i class="fas fa-home me-1"></i>Trang chủ
+                            <i class="fas fa-home me-1" aria-hidden="true"></i>Trang chủ
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @(currentController == "SanPham" ? "active" : "")" href="/SanPham">
-                            <i class="fas fa-box-open me-1"></i>Sản phẩm
+                            <i class="fas fa-box-open me-1" aria-hidden="true"></i>Sản phẩm
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @(currentController == "DanhMuc" ? "active" : "")" href="/DanhMuc">
-                            <i class="fas fa-th-large me-1"></i>Danh mục
+                            <i class="fas fa-th-large me-1" aria-hidden="true"></i>Danh mục
                         </a>
                     </li>
                     @if (userRole == "Admin")
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-danger @(currentController == "Admin" ? "active" : "")" href="/Admin">
-                                <i class="fas fa-shield-alt me-1"></i>Quản trị
+                            <a class="nav-link text-accent @(currentController == "Admin" ? "active" : "")" href="/Admin">
+                                <i class="fas fa-shield-alt me-1" aria-hidden="true"></i>Quản trị
                             </a>
                         </li>
                     }
                     <li class="nav-item d-none d-lg-block ms-1">
-                        <a class="btn-cart-nav" href="/GioHang" title="Giỏ hàng">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="cart-badge" id="cartCount">0</span>
+                        <a class="btn-cart-nav" href="/GioHang" aria-label="Giỏ hàng (@cartCount sản phẩm)" title="Giỏ hàng">
+                            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                            <span class="cart-badge" id="cartCount">@cartCount</span>
                         </a>
                     </li>
                     @if (userId != null)
                     {
-                        <li class="nav-item dropdown d-lg-none">
-                            <a class="nav-link" href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1"></i>Tài khoản (@userName)</a>
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" href="/TaiKhoan/ThongTin">
+                                <i class="fas fa-user-circle me-1" aria-hidden="true"></i>Tài khoản (@userName)
+                            </a>
                         </li>
                     }
                     else
                     {
                         <li class="nav-item d-none d-lg-block ms-1">
-                            <a class="btn btn-outline-primary btn-sm px-3 py-2" href="/TaiKhoan/DangNhap">Đăng nhập</a>
+                            <a class="btn btn-primary btn-sm px-3" href="/TaiKhoan/DangNhap">Đăng nhập</a>
                         </li>
                     }
                 </ul>
@@ -133,21 +154,21 @@
     <!-- Alert Messages -->
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success alert-floating alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success alert-floating alert-dismissible fade show" role="status" aria-live="polite">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     }
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger alert-floating alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger alert-floating alert-dismissible fade show" role="alert" aria-live="assertive">
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     }
 
     <!-- Main Content -->
-    <main>
+    <main id="main-content" tabindex="-1">
         @RenderBody()
     </main>
 
@@ -156,12 +177,12 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5><i class="fas fa-shopping-bag text-danger me-2"></i>ShopVN</h5>
+                    <h5><i class="fas fa-shopping-bag text-success me-2" aria-hidden="true"></i>ShopVN</h5>
                     <p class="small">Hệ thống bán hàng trực tuyến đồ công nghệ, thời trang và gia dụng chính hãng với mức giá cạnh tranh cùng dịch vụ hậu mãi chu đáo.</p>
                     <div class="d-flex gap-2 mt-3">
-                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3" aria-label="Facebook ShopVN"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3" aria-label="Instagram ShopVN"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3" aria-label="YouTube ShopVN"><i class="fab fa-youtube" aria-hidden="true"></i></a>
                     </div>
                 </div>
                 <div class="col-6 col-md-2">
@@ -185,10 +206,10 @@
                 </div>
                 <div class="col-md-3 small">
                     <h5>Liên hệ</h5>
-                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-danger"></i>300A Nguyễn Tất Thành, Q.4, TP.HCM</p>
-                    <p class="mb-2"><i class="fas fa-phone me-2 text-danger"></i>1800 1234 (Miễn phí)</p>
-                    <p class="mb-2"><i class="fas fa-envelope me-2 text-danger"></i>support@shopvn.com</p>
-                    <p class="mb-0"><i class="fas fa-clock me-2 text-danger"></i>8:00 - 22:00 hằng ngày</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-success" aria-hidden="true"></i>300A Nguyễn Tất Thành, Q.4, TP.HCM</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2 text-success" aria-hidden="true"></i>1800 1234 (Miễn phí)</p>
+                    <p class="mb-2"><i class="fas fa-envelope me-2 text-success" aria-hidden="true"></i>support@shopvn.com</p>
+                    <p class="mb-0"><i class="fas fa-clock me-2 text-success" aria-hidden="true"></i>8:00 - 22:00 hằng ngày</p>
                 </div>
             </div>
             <div class="footer-bottom text-center">
@@ -201,22 +222,18 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        function updateCartCount() {
-            fetch('/GioHang/GetCount')
-                .then(r => r.json())
-                .then(data => {
-                    document.querySelectorAll('#cartCount, #cartCountMobile')
-                        .forEach(el => el.textContent = data.count || 0);
-                })
-                .catch(() => { });
-        }
-        updateCartCount();
+        function themVaoGio(maSanPham, soLuong = 1, btnEl = null) {
+            let origHtml = '';
+            if (btnEl) {
+                origHtml = btnEl.innerHTML;
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>';
+            }
 
-        function themVaoGio(maSanPham, soLuong = 1) {
             fetch('/GioHang/Them', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `maSanPham=${maSanPham}&soLuong=${soLuong}`
+                body: `maSanPham=${encodeURIComponent(maSanPham)}&soLuong=${encodeURIComponent(soLuong)}`
             })
             .then(r => r.json())
             .then(data => {
@@ -224,11 +241,22 @@
                     showToast(data.message, 'success');
                     document.querySelectorAll('#cartCount, #cartCountMobile')
                         .forEach(el => el.textContent = data.soLuongGio);
+                    if (btnEl) {
+                        btnEl.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>';
+                        setTimeout(() => {
+                            btnEl.innerHTML = origHtml;
+                            btnEl.disabled = false;
+                        }, 1100);
+                    }
                 } else {
                     showToast(data.message || 'Không thể thêm sản phẩm', 'danger');
+                    if (btnEl) { btnEl.innerHTML = origHtml; btnEl.disabled = false; }
                 }
             })
-            .catch(() => showToast('Đã có lỗi xảy ra khi thêm vào giỏ!', 'danger'));
+            .catch(() => {
+                showToast('Đã có lỗi xảy ra khi thêm vào giỏ!', 'danger');
+                if (btnEl) { btnEl.innerHTML = origHtml; btnEl.disabled = false; }
+            });
         }
 
         function showToast(msg, type = 'success') {
@@ -236,10 +264,38 @@
             if (existing) existing.remove();
             const el = document.createElement('div');
             el.className = `alert alert-${type} alert-floating alert-dismissible fade show`;
-            el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            el.setAttribute('role', type === 'success' ? 'status' : 'alert');
+            el.setAttribute('aria-live', type === 'success' ? 'polite' : 'assertive');
+
+            const icon = document.createElement('i');
+            icon.className = `fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2`;
+            icon.setAttribute('aria-hidden', 'true');
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn-close';
+            closeBtn.setAttribute('data-bs-dismiss', 'alert');
+            closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+
+            el.appendChild(icon);
+            el.appendChild(document.createTextNode(msg));
+            el.appendChild(closeBtn);
             document.body.appendChild(el);
             setTimeout(() => { if (el) el.remove(); }, 3500);
         }
+
+        // Prevent accidental double-submits on POST forms (ui-ux-pro-max Forms rule)
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (form.method && form.method.toLowerCase() === 'post') {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn && !submitBtn.disabled) {
+                    if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+                    submitBtn.disabled = true;
+                    setTimeout(() => { submitBtn.disabled = false; }, 4000);
+                }
+            }
+        });
 
         setTimeout(() => {
             document.querySelectorAll('.alert-floating').forEach(el => {

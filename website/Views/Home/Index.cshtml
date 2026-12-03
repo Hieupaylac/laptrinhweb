@@ -11,33 +11,33 @@
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
                 <div class="hero-badge">
-                    <i class="fas fa-bolt text-warning"></i>
-                    <span>Siêu sale công nghệ & đời sống 2026</span>
+                    <i class="fas fa-bolt text-warning" aria-hidden="true"></i>
+                    <span>Hệ thống bán hàng chính hãng ShopVN</span>
                 </div>
                 <h1>Mua sắm thông minh<br />Chính hãng, giá tốt mỗi ngày</h1>
                 <p class="mt-3 fs-5 opacity-90">
                     Khám phá hàng ngàn sản phẩm công nghệ, thời trang và gia dụng chất lượng cao. Giao hàng nhanh toàn quốc, bảo hành uy tín.
                 </p>
                 <div class="d-flex flex-wrap gap-3 mt-4">
-                    <a href="/SanPham" class="btn btn-light text-danger btn-lg fw-bold px-4 shadow-sm">
-                        <i class="fas fa-shopping-bag me-2"></i>Khám phá ngay
+                    <a href="/SanPham" class="btn btn-accent btn-lg px-4 shadow-sm">
+                        <i class="fas fa-shopping-bag me-2" aria-hidden="true"></i>Khám phá ngay
                     </a>
-                    <a href="/DanhMuc" class="btn btn-outline-light btn-lg fw-semibold px-4">
-                        <i class="fas fa-th-large me-2"></i>Xem danh mục
+                    <a href="/DanhMuc" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-th-large me-2" aria-hidden="true"></i>Xem danh mục
                     </a>
                 </div>
-                <div class="d-flex gap-4 mt-4 pt-2">
+                <div class="d-flex flex-wrap gap-4 mt-4 pt-2">
                     <div>
                         <div class="fs-4 fw-bold">100%</div>
-                        <div class="small opacity-75">Hàng chính hãng</div>
+                        <div class="small opacity-90">Hàng chính hãng</div>
                     </div>
                     <div class="border-start border-white border-opacity-25 ps-4">
                         <div class="fs-4 fw-bold">24H</div>
-                        <div class="small opacity-75">Giao hàng siêu tốc</div>
+                        <div class="small opacity-90">Giao hàng siêu tốc</div>
                     </div>
                     <div class="border-start border-white border-opacity-25 ps-4">
                         <div class="fs-4 fw-bold">30 Ngày</div>
-                        <div class="small opacity-75">Đổi trả miễn phí</div>
+                        <div class="small opacity-90">Đổi trả miễn phí</div>
                     </div>
                 </div>
             </div>
@@ -47,10 +47,10 @@
                 <div class="col-lg-5">
                     <div class="hero-showcase">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-danger rounded-pill px-3 py-2">
-                                <i class="fas fa-fire me-1"></i>Sản phẩm nổi bật
+                            <span class="badge bg-dark text-white rounded-pill px-3 py-2">
+                                <i class="fas fa-fire text-warning me-1" aria-hidden="true"></i>Sản phẩm nổi bật
                             </span>
-                            <span class="small text-muted fw-semibold">@noiBat.TenDanhMuc</span>
+                            <span class="small text-muted fw-bold">@noiBat.TenDanhMuc</span>
                         </div>
                         <a href="/SanPham/ChiTiet/@noiBat.MaSanPham" class="d-block">
                             <img src="@(string.IsNullOrWhiteSpace(noiBat.HinhAnh) ? "/images/no-image.svg" : noiBat.HinhAnh)"
@@ -58,12 +58,12 @@
                                  onerror="this.src='/images/no-image.svg'" />
                         </a>
                         <div class="pt-3">
-                            <h5 class="fw-bold mb-1 text-truncate">@noiBat.TenSanPham</h5>
+                            <h2 class="h5 fw-bold mb-1 text-truncate">@noiBat.TenSanPham</h2>
                             <p class="small text-muted mb-3 text-truncate">@noiBat.MoTa</p>
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
                                 <span class="price-tag fs-4">@noiBat.GiaFormatted</span>
                                 <a href="/SanPham/ChiTiet/@noiBat.MaSanPham" class="btn btn-primary px-3">
-                                    Xem chi tiết <i class="fas fa-arrow-right ms-1"></i>
+                                    Xem chi tiết <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -75,50 +75,50 @@
 </section>
 
 <!-- Chính sách dịch vụ -->
-<section class="py-4">
+<section class="py-4" aria-label="Cam kết dịch vụ">
     <div class="container">
         <div class="row g-3">
             <div class="col-6 col-lg-3">
                 <div class="feature-box">
-                    <div class="feature-icon bg-danger bg-opacity-10 text-danger">
+                    <div class="feature-icon bg-success bg-opacity-10 text-success" aria-hidden="true">
                         <i class="fas fa-shipping-fast"></i>
                     </div>
                     <div>
                         <div class="fw-bold small">Giao hàng miễn phí</div>
-                        <div class="text-muted" style="font-size:0.78rem;">Đơn hàng từ 500.000₫</div>
+                        <div class="text-muted small">Đơn hàng từ 500.000₫</div>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="feature-box">
-                    <div class="feature-icon bg-warning bg-opacity-10 text-warning">
+                    <div class="feature-icon bg-warning bg-opacity-10 text-warning" aria-hidden="true">
                         <i class="fas fa-undo-alt"></i>
                     </div>
                     <div>
                         <div class="fw-bold small">Đổi trả dễ dàng</div>
-                        <div class="text-muted" style="font-size:0.78rem;">Miễn phí trong 30 ngày</div>
+                        <div class="text-muted small">Miễn phí trong 30 ngày</div>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="feature-box">
-                    <div class="feature-icon bg-primary bg-opacity-10 text-primary">
+                    <div class="feature-icon bg-primary bg-opacity-10 text-primary" aria-hidden="true">
                         <i class="fas fa-shield-alt"></i>
                     </div>
                     <div>
                         <div class="fw-bold small">Bảo hành chính hãng</div>
-                        <div class="text-muted" style="font-size:0.78rem;">Cam kết 100% uy tín</div>
+                        <div class="text-muted small">Cam kết 100% uy tín</div>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="feature-box">
-                    <div class="feature-icon bg-success bg-opacity-10 text-success">
+                    <div class="feature-icon bg-info bg-opacity-10 text-info" aria-hidden="true">
                         <i class="fas fa-headset"></i>
                     </div>
                     <div>
                         <div class="fw-bold small">Hỗ trợ 24/7</div>
-                        <div class="text-muted" style="font-size:0.78rem;">Tổng đài 1800 1234</div>
+                        <div class="text-muted small">Tổng đài 1800 1234</div>
                     </div>
                 </div>
             </div>
@@ -129,10 +129,10 @@
 <!-- Danh mục nổi bật -->
 <section class="py-4">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <h2 class="section-title mb-0">Danh mục nổi bật</h2>
             <a href="/DanhMuc" class="btn btn-outline-primary btn-sm px-3">
-                Tất cả danh mục <i class="fas fa-arrow-right ms-1"></i>
+                Tất cả danh mục <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
         <div class="row g-3">
@@ -142,9 +142,10 @@
                     <a href="/DanhMuc/SanPham/@dm.MaDanhMuc" class="cat-tile">
                         <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
                              alt="@dm.TenDanhMuc"
+                             loading="lazy"
                              onerror="this.src='/images/no-image.svg'" />
                         <div class="cat-overlay">
-                            <h6>@dm.TenDanhMuc</h6>
+                            <h3>@dm.TenDanhMuc</h3>
                             <small>@dm.SoSanPham sản phẩm</small>
                         </div>
                     </a>
@@ -157,10 +158,10 @@
 <!-- Sản phẩm mới nhất -->
 <section class="py-5">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h2 class="section-title mb-0">Sản phẩm mới nhất</h2>
             <a href="/SanPham" class="btn btn-outline-primary">
-                Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+                Xem tất cả <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
         <div class="row g-4">
@@ -173,30 +174,33 @@
                                 <span class="badge-dm">@sp.TenDanhMuc</span>
                                 <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
                                      alt="@sp.TenSanPham"
+                                     loading="lazy"
                                      onerror="this.src='/images/no-image.svg'" />
                             </div>
                         </a>
                         <div class="card-body d-flex flex-column">
                             <a href="/SanPham/ChiTiet/@sp.MaSanPham" class="text-decoration-none text-dark">
-                                <h6 class="card-title">@sp.TenSanPham</h6>
+                                <h3 class="card-title">@sp.TenSanPham</h3>
                             </a>
-                            <div class="small text-muted mb-2">
+                            <div class="small mb-2">
                                 @if (sp.SoLuong > 0)
                                 {
-                                    <span class="text-success"><i class="fas fa-check-circle me-1"></i>Còn @sp.SoLuong</span>
+                                    <span class="text-success fw-semibold"><i class="fas fa-check-circle me-1" aria-hidden="true"></i>Còn @sp.SoLuong</span>
                                 }
                                 else
                                 {
-                                    <span class="text-secondary">Hết hàng</span>
+                                    <span class="text-secondary fw-semibold">Hết hàng</span>
                                 }
                             </div>
                             <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
                                 <span class="price-tag">@sp.GiaFormatted</span>
-                                <button class="btn btn-primary btn-sm px-3"
-                                        onclick="themVaoGio(@sp.MaSanPham)"
+                                <button type="button"
+                                        class="btn btn-primary btn-sm px-3"
+                                        onclick="themVaoGio(@sp.MaSanPham, 1, this)"
                                         @(sp.SoLuong == 0 ? "disabled" : "")
+                                        aria-label="Thêm @sp.TenSanPham vào giỏ hàng"
                                         title="Thêm vào giỏ">
-                                    <i class="fas fa-cart-plus"></i>
+                                    <i class="fas fa-cart-plus" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -213,11 +217,11 @@
     <section class="py-3">
         <div class="container">
             <div class="p-4 p-md-5 rounded-4 text-white text-center shadow-sm"
-                 style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #be123c 100%);">
-                <h2 class="fw-bold">🎁 Trở thành thành viên ShopVN</h2>
+                 style="background: linear-gradient(135deg, #0f172a 0%, #064e3b 65%, #047857 100%);">
+                <h2 class="fw-bold"><i class="fas fa-gift text-warning me-2" aria-hidden="true"></i>Trở thành thành viên ShopVN</h2>
                 <p class="fs-5 opacity-90 mb-4">Đăng ký tài khoản miễn phí ngay hôm nay để theo dõi đơn hàng và nhận ưu đãi độc quyền.</p>
-                <a href="/TaiKhoan/DangKy" class="btn btn-warning btn-lg fw-bold px-5">
-                    <i class="fas fa-user-plus me-2"></i>Đăng ký miễn phí
+                <a href="/TaiKhoan/DangKy" class="btn btn-accent btn-lg px-5">
+                    <i class="fas fa-user-plus me-2" aria-hidden="true"></i>Đăng ký miễn phí
                 </a>
             </div>
         </div>

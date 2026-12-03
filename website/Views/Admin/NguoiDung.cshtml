@@ -39,11 +39,13 @@
                                         <form asp-action="CapNhatNguoiDung" asp-controller="Admin" method="post" class="d-flex align-items-center gap-2">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="maNguoiDung" value="@u.MaNguoiDung" />
-                                            <select name="vaiTro" class="form-select form-select-sm" style="width:auto;">
+                                            <label for="role-@u.MaNguoiDung" class="visually-hidden">Vai trò của @u.Email</label>
+                                            <select id="role-@u.MaNguoiDung" name="vaiTro" class="form-select form-select-sm" style="width:auto;">
                                                 <option value="KhachHang" selected="@(u.VaiTro == "KhachHang")">KhachHang</option>
                                                 <option value="Admin" selected="@(u.VaiTro == "Admin")">Admin</option>
                                             </select>
-                                            <select name="trangThai" class="form-select form-select-sm" style="width:auto;">
+                                            <label for="active-@u.MaNguoiDung" class="visually-hidden">Trạng thái của @u.Email</label>
+                                            <select id="active-@u.MaNguoiDung" name="trangThai" class="form-select form-select-sm" style="width:auto;">
                                                 <option value="true" selected="@u.TrangThai">Hoạt động</option>
                                                 <option value="false" selected="@(!u.TrangThai)">Khóa</option>
                                             </select>

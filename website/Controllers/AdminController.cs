@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using website.Data;
 using website.Models;
@@ -8,6 +9,9 @@ namespace website.Controllers
     {
         private readonly DatabaseHelper _db;
         private readonly IWebHostEnvironment _env;
+
+        private static readonly string[] ValidOrderStatuses = { "Chờ xác nhận", "Đang giao", "Hoàn thành", "Hủy" };
+        private static readonly string[] ValidRoles = { "KhachHang", "Admin" };
 
         public AdminController(DatabaseHelper db, IWebHostEnvironment env)
         {
@@ -30,13 +34,30 @@ namespace website.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        private async Task<string?> SaveImageAsync(IFormFile? file)
+        private static string SanitizeImagePath(string? path)
         {
-            if (file == null || file.Length == 0) return null;
+            if (string.IsNullOrWhiteSpace(path)) return "/images/no-image.svg";
+            var trimmed = path.Trim();
+            if (trimmed.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            {
+                return trimmed;
+            }
+            return "/images/no-image.svg";
+        }
+
+        private async Task<(string? Path, string? Error)> SaveImageAsync(IFormFile? file)
+        {
+            if (file == null || file.Length == 0) return (null, null);
+
+            if (file.Length > 5 * 1024 * 1024)
+                return (null, "Dung lượng ảnh tối đa 5MB.");
 
             var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg" };
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-            if (!allowed.Contains(ext)) return null;
+            if (!allowed.Contains(ext))
+                return (null, "Chỉ chấp nhận file ảnh (.jpg, .png, .webp, .gif, .svg).");
 
             var imagesDir = Path.Combine(_env.WebRootPath, "images");
             Directory.CreateDirectory(imagesDir);
@@ -49,7 +70,7 @@ namespace website.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            return $"/images/{fileName}";
+            return ($"/images/{fileName}", null);
         }
 
         // ==================== DASHBOARD ====================
@@ -97,11 +118,22 @@ namespace website.Controllers
         {
             if (!IsAdmin()) return RedirectIfNotAdmin();
 
-            var uploadedPath = await SaveImageAsync(hinhAnhFile);
-            if (!string.IsNullOrEmpty(uploadedPath))
-                model.HinhAnh = uploadedPath;
-            else if (string.IsNullOrWhiteSpace(model.HinhAnh))
-                model.HinhAnh = "/images/no-image.svg";
+            if (string.IsNullOrWhiteSpace(model.TenSanPham) || model.Gia < 0 || model.SoLuong < 0)
+            {
+                TempData["Error"] = "Tên sản phẩm không được trống; giá và số lượng không được âm.";
+                return RedirectToAction("SanPham");
+            }
+
+            var (uploadedPath, uploadErr) = await SaveImageAsync(hinhAnhFile);
+            if (uploadErr != null)
+            {
+                TempData["Error"] = uploadErr;
+                return RedirectToAction("SanPham");
+            }
+
+            model.TenSanPham = model.TenSanPham.Trim();
+            model.MoTa = model.MoTa?.Trim();
+            model.HinhAnh = !string.IsNullOrEmpty(uploadedPath) ? uploadedPath : SanitizeImagePath(model.HinhAnh);
 
             if (model.MaSanPham == 0)
             {
@@ -171,11 +203,22 @@ namespace website.Controllers
         {
             if (!IsAdmin()) return RedirectIfNotAdmin();
 
-            var uploadedPath = await SaveImageAsync(hinhAnhFile);
-            if (!string.IsNullOrEmpty(uploadedPath))
-                model.HinhAnh = uploadedPath;
-            else if (string.IsNullOrWhiteSpace(model.HinhAnh))
-                model.HinhAnh = "/images/no-image.svg";
+            if (string.IsNullOrWhiteSpace(model.TenDanhMuc))
+            {
+                TempData["Error"] = "Tên danh mục không được để trống.";
+                return RedirectToAction("DanhMuc");
+            }
+
+            var (uploadedPath, uploadErr) = await SaveImageAsync(hinhAnhFile);
+            if (uploadErr != null)
+            {
+                TempData["Error"] = uploadErr;
+                return RedirectToAction("DanhMuc");
+            }
+
+            model.TenDanhMuc = model.TenDanhMuc.Trim();
+            model.MoTa = model.MoTa?.Trim();
+            model.HinhAnh = !string.IsNullOrEmpty(uploadedPath) ? uploadedPath : SanitizeImagePath(model.HinhAnh);
 
             if (model.MaDanhMuc == 0)
             {
@@ -236,16 +279,73 @@ namespace website.Controllers
             return View(donHangs.ToList());
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ChiTietDonHang(int id)
+        {
+            if (!IsAdmin()) return Unauthorized();
+
+            var items = await _db.QueryAsync<ChiTietDonHangView>(
+                @"SELECT ct.*, sp.TenSanPham, sp.HinhAnh
+                  FROM ChiTietDonHang ct
+                  INNER JOIN SanPham sp ON ct.MaSanPham = sp.MaSanPham
+                  WHERE ct.MaDonHang = @Id",
+                new { Id = id });
+
+            return Json(items.ToList());
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CapNhatTrangThaiDon(int maDonHang, string trangThai)
         {
             if (!IsAdmin()) return RedirectIfNotAdmin();
 
-            await _db.ExecuteAsync(
-                "UPDATE DonHang SET TrangThai = @TrangThai WHERE MaDonHang = @MaDonHang",
-                new { MaDonHang = maDonHang, TrangThai = trangThai });
+            if (!ValidOrderStatuses.Contains(trangThai))
+            {
+                TempData["Error"] = "Trạng thái đơn hàng không hợp lệ.";
+                return RedirectToAction("DonHang");
+            }
 
+            using var conn = _db.GetConnection();
+            await conn.OpenAsync();
+            using var tx = conn.BeginTransaction();
+
+            var currentStatus = await conn.ExecuteScalarAsync<string?>(
+                "SELECT TrangThai FROM DonHang WHERE MaDonHang = @MaDonHang",
+                new { MaDonHang = maDonHang }, tx);
+
+            if (currentStatus == null)
+            {
+                tx.Rollback();
+                TempData["Error"] = "Không tìm thấy đơn hàng.";
+                return RedirectToAction("DonHang");
+            }
+
+            // Restore stock if transitioning into Hủy from a non-cancelled state; deduct back if un-cancelling
+            if (currentStatus != "Hủy" && trangThai == "Hủy")
+            {
+                await conn.ExecuteAsync(
+                    @"UPDATE sp SET sp.SoLuong = sp.SoLuong + ct.SoLuong
+                      FROM SanPham sp
+                      INNER JOIN ChiTietDonHang ct ON sp.MaSanPham = ct.MaSanPham
+                      WHERE ct.MaDonHang = @MaDonHang",
+                    new { MaDonHang = maDonHang }, tx);
+            }
+            else if (currentStatus == "Hủy" && trangThai != "Hủy")
+            {
+                await conn.ExecuteAsync(
+                    @"UPDATE sp SET sp.SoLuong = CASE WHEN sp.SoLuong >= ct.SoLuong THEN sp.SoLuong - ct.SoLuong ELSE 0 END
+                      FROM SanPham sp
+                      INNER JOIN ChiTietDonHang ct ON sp.MaSanPham = ct.MaSanPham
+                      WHERE ct.MaDonHang = @MaDonHang",
+                    new { MaDonHang = maDonHang }, tx);
+            }
+
+            await conn.ExecuteAsync(
+                "UPDATE DonHang SET TrangThai = @TrangThai WHERE MaDonHang = @MaDonHang",
+                new { MaDonHang = maDonHang, TrangThai = trangThai }, tx);
+
+            tx.Commit();
             TempData["Success"] = $"Đã cập nhật trạng thái đơn #{maDonHang} thành \"{trangThai}\".";
             return RedirectToAction("DonHang");
         }
@@ -267,6 +367,12 @@ namespace website.Controllers
         public async Task<IActionResult> CapNhatNguoiDung(int maNguoiDung, string vaiTro, bool trangThai)
         {
             if (!IsAdmin()) return RedirectIfNotAdmin();
+
+            if (!ValidRoles.Contains(vaiTro))
+            {
+                TempData["Error"] = "Vai trò không hợp lệ.";
+                return RedirectToAction("NguoiDung");
+            }
 
             var currentId = int.Parse(HttpContext.Session.GetString("UserId")!);
             if (maNguoiDung == currentId && (!trangThai || vaiTro != "Admin"))
