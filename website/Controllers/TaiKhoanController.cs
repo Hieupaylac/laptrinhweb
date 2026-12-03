@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using BCrypt.Net;
 using website.Data;
 using website.Models;
 
@@ -31,10 +30,9 @@ namespace website.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // Kiểm tra email đã tồn tại
             var existUser = await _db.QueryFirstOrDefaultAsync<NguoiDung>(
                 "SELECT * FROM NguoiDung WHERE Email = @Email",
-                new { Email = model.Email });
+                new { Email = model.Email.Trim() });
 
             if (existUser != null)
             {
@@ -42,7 +40,6 @@ namespace website.Controllers
                 return View(model);
             }
 
-            // Hash mật khẩu
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.MatKhau);
 
             await _db.ExecuteAsync(
@@ -50,11 +47,11 @@ namespace website.Controllers
                   VALUES (@HoTen, @Email, @MatKhau, @SoDienThoai, @DiaChi)",
                 new
                 {
-                    HoTen = model.HoTen,
-                    Email = model.Email,
+                    HoTen = model.HoTen.Trim(),
+                    Email = model.Email.Trim(),
                     MatKhau = hashedPassword,
-                    SoDienThoai = model.SoDienThoai,
-                    DiaChi = model.DiaChi
+                    SoDienThoai = model.SoDienThoai?.Trim(),
+                    DiaChi = model.DiaChi?.Trim()
                 });
 
             TempData["Success"] = $"🎉 Chào mừng {model.HoTen}! Đăng ký thành công. Vui lòng đăng nhập.";
@@ -81,9 +78,22 @@ namespace website.Controllers
 
             var user = await _db.QueryFirstOrDefaultAsync<NguoiDung>(
                 "SELECT * FROM NguoiDung WHERE Email = @Email AND TrangThai = 1",
-                new { Email = model.Email });
+                new { Email = model.Email.Trim() });
 
-            if (user == null || !BCrypt.Net.BCrypt.Verify(model.MatKhau, user.MatKhau))
+            bool isValidPassword = false;
+            if (user != null)
+            {
+                try
+                {
+                    isValidPassword = BCrypt.Net.BCrypt.Verify(model.MatKhau, user.MatKhau);
+                }
+                catch
+                {
+                    isValidPassword = false;
+                }
+            }
+
+            if (user == null || !isValidPassword)
             {
                 ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
                 return View(model);
@@ -94,11 +104,15 @@ namespace website.Controllers
             HttpContext.Session.SetString("UserName", user.HoTen);
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetString("UserRole", user.VaiTro);
+            HttpContext.Session.SetString("UserDiaChi", user.DiaChi ?? "");
 
             TempData["Success"] = $"Chào mừng trở lại, {user.HoTen}!";
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
+
+            if (user.VaiTro == "Admin")
+                return RedirectToAction("Index", "Admin");
 
             return RedirectToAction("Index", "Home");
         }
@@ -119,10 +133,16 @@ namespace website.Controllers
             var userId = HttpContext.Session.GetString("UserId");
             if (userId == null) return RedirectToAction("DangNhap");
 
+            int uid = int.Parse(userId);
             var user = await _db.QueryFirstOrDefaultAsync<NguoiDung>(
                 "SELECT * FROM NguoiDung WHERE MaNguoiDung = @Id",
-                new { Id = int.Parse(userId) });
+                new { Id = uid });
 
+            var donHangs = await _db.QueryAsync<DonHang>(
+                "SELECT * FROM DonHang WHERE MaNguoiDung = @Id ORDER BY NgayDat DESC",
+                new { Id = uid });
+
+            ViewBag.DonHangs = donHangs.ToList();
             return View(user);
         }
 
@@ -139,7 +159,47 @@ namespace website.Controllers
                 new { model.HoTen, model.SoDienThoai, model.DiaChi, MaNguoiDung = int.Parse(userId) });
 
             HttpContext.Session.SetString("UserName", model.HoTen);
+            HttpContext.Session.SetString("UserDiaChi", model.DiaChi ?? "");
             TempData["Success"] = "Cập nhật thông tin thành công!";
+            return RedirectToAction("ThongTin");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DoiMatKhau(string matKhauCu, string matKhauMoi, string xacNhanMatKhauMoi)
+        {
+            var userId = HttpContext.Session.GetString("UserId");
+            if (userId == null) return RedirectToAction("DangNhap");
+
+            if (string.IsNullOrWhiteSpace(matKhauMoi) || matKhauMoi.Length < 6)
+            {
+                TempData["Error"] = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+                return RedirectToAction("ThongTin");
+            }
+
+            if (matKhauMoi != xacNhanMatKhauMoi)
+            {
+                TempData["Error"] = "Xác nhận mật khẩu mới không khớp.";
+                return RedirectToAction("ThongTin");
+            }
+
+            int uid = int.Parse(userId);
+            var user = await _db.QueryFirstOrDefaultAsync<NguoiDung>(
+                "SELECT * FROM NguoiDung WHERE MaNguoiDung = @Id",
+                new { Id = uid });
+
+            if (user == null || !BCrypt.Net.BCrypt.Verify(matKhauCu ?? "", user.MatKhau))
+            {
+                TempData["Error"] = "Mật khẩu hiện tại không đúng.";
+                return RedirectToAction("ThongTin");
+            }
+
+            string newHash = BCrypt.Net.BCrypt.HashPassword(matKhauMoi);
+            await _db.ExecuteAsync(
+                "UPDATE NguoiDung SET MatKhau = @MatKhau WHERE MaNguoiDung = @Id",
+                new { MatKhau = newHash, Id = uid });
+
+            TempData["Success"] = "Đổi mật khẩu thành công!";
             return RedirectToAction("ThongTin");
         }
     }

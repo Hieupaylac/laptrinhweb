@@ -17,9 +17,19 @@ USE ShopDB;
 GO
 
 -- =============================================
+-- XÓA BẢNG CŨ THEO THỨ TỰ KHÓA NGOẠI (NẾU TỒN TẠI)
+-- =============================================
+IF OBJECT_ID('dbo.ChiTietDonHang', 'U') IS NOT NULL DROP TABLE dbo.ChiTietDonHang;
+IF OBJECT_ID('dbo.DonHang', 'U') IS NOT NULL DROP TABLE dbo.DonHang;
+IF OBJECT_ID('dbo.GioHang', 'U') IS NOT NULL DROP TABLE dbo.GioHang;
+IF OBJECT_ID('dbo.SanPham', 'U') IS NOT NULL DROP TABLE dbo.SanPham;
+IF OBJECT_ID('dbo.NguoiDung', 'U') IS NOT NULL DROP TABLE dbo.NguoiDung;
+IF OBJECT_ID('dbo.DanhMuc', 'U') IS NOT NULL DROP TABLE dbo.DanhMuc;
+GO
+
+-- =============================================
 -- BẢNG DANH MỤC SẢN PHẨM
 -- =============================================
-IF OBJECT_ID('dbo.DanhMuc', 'U') IS NOT NULL DROP TABLE dbo.DanhMuc;
 CREATE TABLE DanhMuc (
     MaDanhMuc   INT IDENTITY(1,1) PRIMARY KEY,
     TenDanhMuc  NVARCHAR(100) NOT NULL,
@@ -143,7 +153,7 @@ GO
 -- DỮ LIỆU MẪU - ADMIN (mật khẩu: Admin@123)
 -- =============================================
 INSERT INTO NguoiDung (HoTen, Email, MatKhau, SoDienThoai, DiaChi, VaiTro) VALUES
-(N'Quản Trị Viên', 'admin@shop.com', '$2a$11$rBnfNbCsA0dJIXFDwXeE.OqIzGkp2j0wF1yH3mDkZLaHhHSwW.9e6', '0901234567', N'123 Nguyễn Huệ, Q.1, TP.HCM', 'Admin');
+(N'Quản Trị Viên', 'admin@shop.com', '$2a$11$JaXb0E5LjRkUcMGJOXca/e.x1LwbxaJIZBgWra6OjiC04zm.jQv6W', '0901234567', N'123 Nguyễn Huệ, Q.1, TP.HCM', 'Admin');
 GO
 
 -- =============================================

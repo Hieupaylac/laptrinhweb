@@ -13,29 +13,47 @@ namespace website.Controllers
             _db = db;
         }
 
-        // GET: /SanPham hoặc /SanPham?maDanhMuc=1&tuKhoa=iphone
-        public async Task<IActionResult> Index(int? maDanhMuc, string? tuKhoa, int trang = 1)
+        // GET: /SanPham hoặc /SanPham?maDanhMuc=1&tuKhoa=iphone&sapXep=gia-tang
+        public async Task<IActionResult> Index(int? maDanhMuc, string? tuKhoa, string? sapXep, int trang = 1)
         {
             int soMoiTrang = 9;
+            if (trang < 1) trang = 1;
 
-            var danhMucs = await _db.QueryAsync<DanhMuc>("SELECT * FROM DanhMuc WHERE TrangThai = 1");
+            var danhMucs = await _db.QueryAsync<DanhMuc>(
+                @"SELECT dm.*, COUNT(sp.MaSanPham) AS SoSanPham
+                  FROM DanhMuc dm
+                  LEFT JOIN SanPham sp ON dm.MaDanhMuc = sp.MaDanhMuc AND sp.TrangThai = 1
+                  WHERE dm.TrangThai = 1
+                  GROUP BY dm.MaDanhMuc, dm.TenDanhMuc, dm.MoTa, dm.HinhAnh, dm.TrangThai
+                  ORDER BY dm.MaDanhMuc");
+
             ViewBag.DanhMucs = danhMucs.ToList();
             ViewBag.MaDanhMucHienTai = maDanhMuc;
             ViewBag.TuKhoa = tuKhoa;
+            ViewBag.SapXep = sapXep ?? "moi";
 
-            var sql = @"SELECT sp.*, dm.TenDanhMuc
+            string orderBy = sapXep switch
+            {
+                "gia-tang" => "sp.Gia ASC",
+                "gia-giam" => "sp.Gia DESC",
+                "ten-az" => "sp.TenSanPham ASC",
+                _ => "sp.NgayTao DESC, sp.MaSanPham DESC"
+            };
+
+            var sql = $@"SELECT sp.*, dm.TenDanhMuc
                         FROM SanPham sp
                         INNER JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc
-                        WHERE sp.TrangThai = 1
+                        WHERE sp.TrangThai = 1 AND dm.TrangThai = 1
                           AND (@MaDanhMuc IS NULL OR sp.MaDanhMuc = @MaDanhMuc)
-                          AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%')
-                        ORDER BY sp.NgayTao DESC
+                          AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%' OR sp.MoTa LIKE '%' + @TuKhoa + '%')
+                        ORDER BY {orderBy}
                         OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
             var countSql = @"SELECT COUNT(*) FROM SanPham sp
-                             WHERE sp.TrangThai = 1
+                             INNER JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc
+                             WHERE sp.TrangThai = 1 AND dm.TrangThai = 1
                                AND (@MaDanhMuc IS NULL OR sp.MaDanhMuc = @MaDanhMuc)
-                               AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%')";
+                               AND (@TuKhoa IS NULL OR sp.TenSanPham LIKE '%' + @TuKhoa + '%' OR sp.MoTa LIKE '%' + @TuKhoa + '%')";
 
             var param = new { MaDanhMuc = maDanhMuc, TuKhoa = tuKhoa, Offset = (trang - 1) * soMoiTrang, PageSize = soMoiTrang };
             var paramCount = new { MaDanhMuc = maDanhMuc, TuKhoa = tuKhoa };
@@ -62,7 +80,6 @@ namespace website.Controllers
 
             if (sanPham == null) return NotFound();
 
-            // Sản phẩm liên quan
             var lienQuan = await _db.QueryAsync<SanPham>(
                 @"SELECT TOP 4 sp.*, dm.TenDanhMuc FROM SanPham sp
                   INNER JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc

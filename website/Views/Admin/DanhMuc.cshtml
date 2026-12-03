@@ -1,0 +1,143 @@
+@model List<website.Models.DanhMuc>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <partial name="_AdminNav" />
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Quản lý danh mục (@Model.Count)</h3>
+                <button class="btn btn-primary" onclick="openCreateCatModal()">
+                    <i class="fas fa-plus me-1"></i> Thêm danh mục
+                </button>
+            </div>
+
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tên danh mục</th>
+                                <th>Mô tả</th>
+                                <th>Số SP</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var dm in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
+                                             alt="@dm.TenDanhMuc"
+                                             class="rounded-3 border"
+                                             style="width:56px;height:56px;object-fit:cover;"
+                                             onerror="this.src='/images/no-image.svg'" />
+                                    </td>
+                                    <td class="fw-semibold">@dm.TenDanhMuc</td>
+                                    <td class="small text-muted">@dm.MoTa</td>
+                                    <td><span class="badge bg-light text-dark border">@dm.SoSanPham</span></td>
+                                    <td>
+                                        <span class="badge @(dm.TrangThai ? "bg-success" : "bg-secondary")">
+                                            @(dm.TrangThai ? "Hiển thị" : "Ẩn")
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                onclick='openEditCatModal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(dm)))'>
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form asp-action="XoaDanhMuc" asp-controller="Admin" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xác nhận xóa/ẩn danh mục này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@dm.MaDanhMuc" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Danh Mục -->
+<div class="modal fade" id="catModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <form asp-action="LuuDanhMuc" asp-controller="Admin" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="catModalTitle">Thêm danh mục</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body d-grid gap-3">
+                    <input type="hidden" name="MaDanhMuc" id="dmId" value="0" />
+                    <div>
+                        <label class="form-label fw-semibold">Tên danh mục *</label>
+                        <input type="text" name="TenDanhMuc" id="dmTen" class="form-control" required />
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold">Mô tả</label>
+                        <textarea name="MoTa" id="dmMoTa" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold">Upload hình ảnh</label>
+                        <input type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
+                        <input type="text" name="HinhAnh" id="dmHinhAnh" class="form-control" placeholder="/images/cat-name.jpg" />
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold">Trạng thái</label>
+                        <select name="TrangThai" id="dmTrangThai" class="form-select">
+                            <option value="true">Hiển thị</option>
+                            <option value="false">Ẩn</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const catModal = new bootstrap.Modal(document.getElementById('catModal'));
+        function openCreateCatModal() {
+            document.getElementById('catModalTitle').textContent = 'Thêm danh mục mới';
+            document.getElementById('dmId').value = 0;
+            document.getElementById('dmTen').value = '';
+            document.getElementById('dmMoTa').value = '';
+            document.getElementById('dmHinhAnh').value = '';
+            document.getElementById('dmTrangThai').value = 'true';
+            catModal.show();
+        }
+        function openEditCatModal(dm) {
+            document.getElementById('catModalTitle').textContent = 'Chỉnh sửa danh mục';
+            document.getElementById('dmId').value = dm.MaDanhMuc;
+            document.getElementById('dmTen').value = dm.TenDanhMuc;
+            document.getElementById('dmMoTa').value = dm.MoTa || '';
+            document.getElementById('dmHinhAnh').value = dm.HinhAnh || '';
+            document.getElementById('dmTrangThai').value = dm.TrangThai ? 'true' : 'false';
+            catModal.show();
+        }
+    </script>
+}

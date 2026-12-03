@@ -19,50 +19,57 @@
 </div>
 
 <div class="container pb-5">
-    <div class="row g-4">
-        <!-- Hình ảnh sản phẩm -->
-        <div class="col-md-5">
-            <div class="bg-white rounded-3 p-3 shadow-sm">
-                <img src="@(Model.HinhAnh ?? "https://via.placeholder.com/500x400?text=No+Image")"
-                     alt="@Model.TenSanPham"
-                     class="img-fluid rounded-3 w-100"
-                     style="max-height:420px; object-fit:contain;"
-                     onerror="this.src='https://via.placeholder.com/500x400?text=No+Image'" />
+    <div class="bg-white rounded-4 border shadow-sm p-3 p-md-4">
+        <div class="row g-4 align-items-center">
+            <!-- Hình ảnh sản phẩm -->
+            <div class="col-md-5">
+                <div class="rounded-4 overflow-hidden bg-light border">
+                    <img src="@(string.IsNullOrWhiteSpace(Model.HinhAnh) ? "/images/no-image.svg" : Model.HinhAnh)"
+                         alt="@Model.TenSanPham"
+                         class="img-fluid w-100"
+                         style="height:400px; object-fit:cover;"
+                         onerror="this.src='/images/no-image.svg'" />
+                </div>
             </div>
-        </div>
 
-        <!-- Thông tin sản phẩm -->
-        <div class="col-md-7">
-            <div class="bg-white rounded-3 p-4 shadow-sm h-100">
-                <span class="badge bg-danger mb-2">@Model.TenDanhMuc</span>
-                <h2 class="fw-bold">@Model.TenSanPham</h2>
+            <!-- Thông tin sản phẩm -->
+            <div class="col-md-7">
+                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill mb-2 fw-semibold">
+                    @Model.TenDanhMuc
+                </span>
+                <h2 class="fw-bold mb-2">@Model.TenSanPham</h2>
 
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <div class="text-warning">★★★★★</div>
-                    <span class="text-muted small">(128 đánh giá)</span>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="text-warning small">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span class="text-muted ms-1">(4.8/5)</span>
+                    </div>
                     @if (Model.SoLuong > 0)
                     {
-                        <span class="badge bg-success">Còn hàng (@Model.SoLuong)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                            <i class="fas fa-check-circle me-1"></i>Còn hàng (@Model.SoLuong)
+                        </span>
                     }
                     else
                     {
-                        <span class="badge bg-secondary">Hết hàng</span>
+                        <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill">Hết hàng</span>
                     }
                 </div>
 
-                <div class="price-tag mb-3" style="font-size:2rem;">
-                    @Model.GiaFormatted
+                <div class="p-3 rounded-3 bg-light mb-3">
+                    <div class="small text-muted">Giá bán chính hãng:</div>
+                    <div class="price-tag" style="font-size:2rem;">@Model.GiaFormatted</div>
                 </div>
 
-                <hr />
-
-                <p class="text-muted">@Model.MoTa</p>
-
-                <hr />
+                <p class="text-muted lh-lg mb-4">@Model.MoTa</p>
 
                 <!-- Chọn số lượng -->
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <label class="fw-semibold">Số lượng:</label>
+                    <label class="fw-semibold mb-0">Số lượng:</label>
                     <div class="input-group" style="width:140px;">
                         <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)">−</button>
                         <input type="number" id="qty" value="1" min="1" max="@Model.SoLuong" class="form-control text-center" />
@@ -71,32 +78,32 @@
                 </div>
 
                 <!-- Nút mua -->
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap gap-3">
                     <button class="btn btn-primary btn-lg flex-grow-1"
                             @(Model.SoLuong == 0 ? "disabled" : "")
                             onclick="themVaoGio(@Model.MaSanPham, parseInt(document.getElementById('qty').value))">
                         <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
                     </button>
-                    <a href="/GioHang/ThanhToan" class="btn btn-warning btn-lg px-4 fw-bold">
-                        Mua ngay
-                    </a>
+                    <button class="btn btn-dark btn-lg px-4 fw-bold"
+                            @(Model.SoLuong == 0 ? "disabled" : "")
+                            onclick="muaNgay(@Model.MaSanPham)">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Mua ngay
+                    </button>
                 </div>
 
                 <!-- Lợi ích -->
-                <div class="mt-4 p-3 bg-light rounded-3">
-                    <div class="row g-2 text-center">
-                        <div class="col-4">
-                            <i class="fas fa-shipping-fast text-primary mb-1"></i>
-                            <div class="small">Giao hàng<br/>toàn quốc</div>
-                        </div>
-                        <div class="col-4">
-                            <i class="fas fa-undo text-success mb-1"></i>
-                            <div class="small">Đổi trả<br/>30 ngày</div>
-                        </div>
-                        <div class="col-4">
-                            <i class="fas fa-shield-alt text-warning mb-1"></i>
-                            <div class="small">Bảo hành<br/>chính hãng</div>
-                        </div>
+                <div class="row g-2 mt-4 pt-3 border-top text-center small">
+                    <div class="col-4">
+                        <i class="fas fa-shipping-fast text-danger fs-5 mb-1"></i>
+                        <div class="fw-semibold">Giao toàn quốc</div>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-undo text-success fs-5 mb-1"></i>
+                        <div class="fw-semibold">Đổi trả 30 ngày</div>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-shield-alt text-primary fs-5 mb-1"></i>
+                        <div class="fw-semibold">Bảo hành 12 tháng</div>
                     </div>
                 </div>
             </div>
@@ -112,17 +119,20 @@
                 @foreach (var sp in lienQuan)
                 {
                     <div class="col-6 col-md-3">
-                        <div class="product-card card position-relative">
-                            <a href="/SanPham/ChiTiet/@sp.MaSanPham">
-                                <div class="card-img-wrap" style="height:160px;">
-                                    <img src="@(sp.HinhAnh ?? "https://via.placeholder.com/280x160?text=No+Image")"
+                        <div class="product-card card h-100">
+                            <a href="/SanPham/ChiTiet/@sp.MaSanPham" class="text-decoration-none">
+                                <div class="card-img-wrap">
+                                    <span class="badge-dm">@sp.TenDanhMuc</span>
+                                    <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
                                          alt="@sp.TenSanPham"
-                                         onerror="this.src='https://via.placeholder.com/280x160?text=No+Image'" />
+                                         onerror="this.src='/images/no-image.svg'" />
                                 </div>
                             </a>
-                            <div class="card-body">
-                                <h6 class="card-title">@sp.TenSanPham</h6>
-                                <div class="d-flex justify-content-between align-items-center">
+                            <div class="card-body d-flex flex-column">
+                                <a href="/SanPham/ChiTiet/@sp.MaSanPham" class="text-decoration-none text-dark">
+                                    <h6 class="card-title">@sp.TenSanPham</h6>
+                                </a>
+                                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
                                     <span class="price-tag">@sp.GiaFormatted</span>
                                     <button class="btn btn-primary btn-sm" onclick="themVaoGio(@sp.MaSanPham)">
                                         <i class="fas fa-cart-plus"></i>
@@ -144,6 +154,15 @@
             const val = parseInt(inp.value) + delta;
             const max = parseInt(inp.max) || 999;
             if (val >= 1 && val <= max) inp.value = val;
+        }
+
+        function muaNgay(maSanPham) {
+            const qty = parseInt(document.getElementById('qty').value) || 1;
+            fetch('/GioHang/Them', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `maSanPham=${maSanPham}&soLuong=${qty}`
+            }).then(() => window.location.href = '/GioHang/ThanhToan');
         }
     </script>
 }

@@ -1,8 +1,6 @@
 @model List<website.Models.DanhMuc>
 @{
     ViewData["Title"] = "Danh mục sản phẩm";
-    var icons = new[] { "fa-mobile-alt", "fa-laptop", "fa-headphones", "fa-tshirt", "fa-home", "fa-gamepad", "fa-camera", "fa-tv" };
-    int i = 0;
 }
 
 <div class="page-header">
@@ -17,34 +15,36 @@
 </div>
 
 <div class="container pb-5">
-    <h2 class="section-title">Tất cả danh mục</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0">Tất cả danh mục</h2>
+        <span class="text-muted small">@Model.Count danh mục</span>
+    </div>
+
     <div class="row g-4">
         @foreach (var dm in Model)
         {
             <div class="col-6 col-md-4 col-lg-3">
-                <a href="/DanhMuc/SanPham/@dm.MaDanhMuc" style="text-decoration:none;">
-                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100 hover-lift"
-                         style="transition:all 0.3s;">
-                        <div class="p-5 text-center"
-                             style="background:linear-gradient(135deg, rgba(229,57,53,0.08), rgba(255,111,0,0.06));">
-                            <i class="fas @icons[i % icons.Length] fa-3x text-danger mb-3"></i>
+                <a href="/DanhMuc/SanPham/@dm.MaDanhMuc" class="text-decoration-none">
+                    <div class="product-card card h-100">
+                        <div class="card-img-wrap">
+                            <span class="badge-dm">@dm.SoSanPham sản phẩm</span>
+                            <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
+                                 alt="@dm.TenDanhMuc"
+                                 onerror="this.src='/images/no-image.svg'" />
+                        </div>
+                        <div class="card-body d-flex flex-column">
                             <h5 class="fw-bold text-dark mb-1">@dm.TenDanhMuc</h5>
                             @if (!string.IsNullOrEmpty(dm.MoTa))
                             {
-                                <p class="text-muted small mb-0">@dm.MoTa</p>
+                                <p class="text-muted small mb-3 flex-grow-1">@dm.MoTa</p>
                             }
-                        </div>
-                        <div class="card-footer bg-danger text-white text-center py-2">
-                            <small><i class="fas fa-arrow-right me-1"></i>Xem sản phẩm</small>
+                            <div class="text-danger fw-semibold small mt-auto">
+                                Khám phá ngay <i class="fas fa-arrow-right ms-1"></i>
+                            </div>
                         </div>
                     </div>
                 </a>
             </div>
-            i++;
         }
     </div>
 </div>
-
-<style>
-    .hover-lift:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.12) !important; }
-</style>

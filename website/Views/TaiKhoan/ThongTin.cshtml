@@ -1,6 +1,7 @@
 @model website.Models.NguoiDung
 @{
     ViewData["Title"] = "Thông tin tài khoản";
+    var donHangs = ViewBag.DonHangs as List<website.Models.DonHang> ?? new();
 }
 
 <div class="page-header">
@@ -18,31 +19,42 @@
     <div class="row g-4">
         <!-- Sidebar -->
         <div class="col-md-3">
-            <div class="bg-white rounded-3 shadow-sm p-4 text-center">
-                <div style="font-size:4rem;">👤</div>
-                <h5 class="fw-bold mt-2">@Model?.HoTen</h5>
-                <p class="text-muted small">@Model?.Email</p>
-                <span class="badge @(Model?.VaiTro == "Admin" ? "bg-danger" : "bg-primary")">
-                    @(Model?.VaiTro == "Admin" ? "Quản trị viên" : "Khách hàng")
+            <div class="bg-white rounded-4 border shadow-sm p-4 text-center">
+                <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger"
+                     style="width:72px;height:72px;font-size:2rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 class="fw-bold mb-1">@Model?.HoTen</h5>
+                <p class="text-muted small mb-2">@Model?.Email</p>
+                <span class="badge @(Model?.VaiTro == "Admin" ? "bg-danger" : "bg-primary") px-3 py-2 rounded-pill">
+                    @(Model?.VaiTro == "Admin" ? "Quản trị viên (Admin)" : "Khách hàng")
                 </span>
             </div>
-            <div class="bg-white rounded-3 shadow-sm p-3 mt-3">
-                <a href="/TaiKhoan/ThongTin" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark rounded-2 bg-light mb-1">
-                    <i class="fas fa-user text-danger"></i> Thông tin cá nhân
+
+            <div class="bg-white rounded-4 border shadow-sm p-3 mt-3 d-grid gap-1">
+                @if (Model?.VaiTro == "Admin")
+                {
+                    <a href="/Admin" class="btn btn-danger text-start fw-semibold">
+                        <i class="fas fa-shield-alt me-2"></i>Trang Quản trị
+                    </a>
+                }
+                <a href="/TaiKhoan/ThongTin" class="btn btn-light text-start fw-semibold">
+                    <i class="fas fa-user text-danger me-2"></i>Thông tin cá nhân
                 </a>
-                <a href="/GioHang" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark rounded-2 mb-1">
-                    <i class="fas fa-shopping-cart text-danger"></i> Giỏ hàng
+                <a href="/GioHang" class="btn btn-light text-start">
+                    <i class="fas fa-shopping-cart text-danger me-2"></i>Giỏ hàng
                 </a>
-                <a href="/TaiKhoan/DangXuat" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-danger rounded-2">
-                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                <a href="/TaiKhoan/DangXuat" class="btn btn-outline-danger text-start mt-2">
+                    <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
                 </a>
             </div>
         </div>
 
-        <!-- Form thông tin -->
-        <div class="col-md-9">
-            <div class="bg-white rounded-3 shadow-sm p-4">
-                <h4 class="fw-bold mb-4">📝 Cập nhật thông tin</h4>
+        <!-- Nội dung -->
+        <div class="col-md-9 d-grid gap-4">
+            <!-- Thông tin cá nhân -->
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h4 class="fw-bold mb-4"><i class="fas fa-user-edit text-danger me-2"></i>Cập nhật thông tin</h4>
                 <form asp-action="CapNhatThongTin" asp-controller="TaiKhoan" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="MaNguoiDung" />
@@ -53,11 +65,11 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Họ và tên</label>
-                            <input asp-for="HoTen" class="form-control" placeholder="Nguyễn Văn A" />
+                            <input asp-for="HoTen" class="form-control" required />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Email</label>
-                            <input value="@Model?.Email" class="form-control" disabled />
+                            <input value="@Model?.Email" class="form-control bg-light" disabled />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Số điện thoại</label>
@@ -65,19 +77,81 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Ngày đăng ký</label>
-                            <input value="@Model?.NgayDangKy.ToString("dd/MM/yyyy")" class="form-control" disabled />
+                            <input value="@Model?.NgayDangKy.ToString("dd/MM/yyyy")" class="form-control bg-light" disabled />
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Địa chỉ</label>
-                            <textarea asp-for="DiaChi" class="form-control" rows="3" placeholder="Địa chỉ của bạn"></textarea>
+                            <textarea asp-for="DiaChi" class="form-control" rows="2" placeholder="Địa chỉ giao hàng mặc định"></textarea>
                         </div>
                     </div>
                     <div class="mt-4">
-                        <button type="submit" class="btn btn-primary px-5">
+                        <button type="submit" class="btn btn-primary px-4">
                             <i class="fas fa-save me-2"></i>Lưu thay đổi
                         </button>
                     </div>
                 </form>
+            </div>
+
+            <!-- Đổi mật khẩu -->
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-key text-danger me-2"></i>Đổi mật khẩu</h5>
+                <form asp-action="DoiMatKhau" asp-controller="TaiKhoan" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Mật khẩu hiện tại</label>
+                        <input type="password" name="matKhauCu" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Mật khẩu mới</label>
+                        <input type="password" name="matKhauMoi" class="form-control" minlength="6" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="xacNhanMatKhauMoi" class="form-control" minlength="6" required />
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-lock me-2"></i>Cập nhật mật khẩu
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lịch sử đơn hàng -->
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-receipt text-danger me-2"></i>Đơn hàng của tôi</h5>
+                @if (!donHangs.Any())
+                {
+                    <p class="text-muted mb-0">Bạn chưa có đơn hàng nào.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dh in donHangs)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">#@dh.MaDonHang</td>
+                                        <td>@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="small">@dh.DiaChi</td>
+                                        <td class="text-danger fw-bold">@dh.TongTienFormatted</td>
+                                        <td><span class="badge bg-info-subtle text-dark border">@dh.TrangThai</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
             </div>
         </div>
     </div>

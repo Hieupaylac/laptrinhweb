@@ -20,11 +20,16 @@ namespace website.Controllers
                 @"SELECT TOP 8 sp.*, dm.TenDanhMuc 
                   FROM SanPham sp
                   INNER JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc
-                  WHERE sp.TrangThai = 1
-                  ORDER BY sp.NgayTao DESC");
+                  WHERE sp.TrangThai = 1 AND dm.TrangThai = 1
+                  ORDER BY sp.NgayTao DESC, sp.MaSanPham DESC");
 
             var danhMucs = await _db.QueryAsync<DanhMuc>(
-                "SELECT * FROM DanhMuc WHERE TrangThai = 1");
+                @"SELECT dm.*, COUNT(sp.MaSanPham) AS SoSanPham
+                  FROM DanhMuc dm
+                  LEFT JOIN SanPham sp ON dm.MaDanhMuc = sp.MaDanhMuc AND sp.TrangThai = 1
+                  WHERE dm.TrangThai = 1
+                  GROUP BY dm.MaDanhMuc, dm.TenDanhMuc, dm.MoTa, dm.HinhAnh, dm.TrangThai
+                  ORDER BY dm.MaDanhMuc");
 
             ViewBag.DanhMucs = danhMucs.ToList();
             ViewBag.SoLuongGio = HttpContext.Session.GetString("GioHang") != null

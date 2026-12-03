@@ -5,13 +5,15 @@
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
+        <div class="col-md-7 col-lg-5">
             <div class="auth-card">
-                <!-- Header -->
                 <div class="text-center mb-4">
-                    <div style="font-size:3rem;">👤</div>
-                    <h3 class="fw-bold">Tạo tài khoản</h3>
-                    <p class="text-muted">Tham gia ShopVN để mua sắm dễ dàng hơn</p>
+                    <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-4 text-white"
+                         style="width:56px;height:56px;background:linear-gradient(135deg,#e11d48,#f97316);font-size:1.5rem;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Tạo tài khoản mới</h3>
+                    <p class="text-muted small">Tham gia ShopVN để nhận ưu đãi và theo dõi đơn hàng</p>
                 </div>
 
                 <form asp-action="DangKy" asp-controller="TaiKhoan" method="post">
@@ -48,7 +50,7 @@
                         <label asp-for="DiaChi" class="form-label fw-semibold"></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt text-muted"></i></span>
-                            <input asp-for="DiaChi" class="form-control" placeholder="Địa chỉ của bạn" />
+                            <input asp-for="DiaChi" class="form-control" placeholder="Địa chỉ nhận hàng" />
                         </div>
                     </div>
 
@@ -83,9 +85,9 @@
 
                 <hr class="my-4" />
 
-                <p class="text-center text-muted mb-0">
+                <p class="text-center text-muted small mb-0">
                     Đã có tài khoản?
-                    <a href="/TaiKhoan/DangNhap" class="text-danger fw-semibold text-decoration-none">Đăng nhập</a>
+                    <a href="/TaiKhoan/DangNhap" class="text-danger fw-bold text-decoration-none">Đăng nhập</a>
                 </p>
             </div>
         </div>

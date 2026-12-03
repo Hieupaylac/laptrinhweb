@@ -5,17 +5,20 @@
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-5 col-lg-4">
+        <div class="col-md-6 col-lg-5">
             <div class="auth-card">
                 <div class="text-center mb-4">
-                    <div style="font-size:3rem;">🔑</div>
-                    <h3 class="fw-bold">Đăng nhập</h3>
-                    <p class="text-muted">Chào mừng trở lại ShopVN!</p>
+                    <div class="brand-icon mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-4 text-white"
+                         style="width:56px;height:56px;background:linear-gradient(135deg,#e11d48,#f97316);font-size:1.5rem;">
+                        <i class="fas fa-user-lock"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Đăng nhập ShopVN</h3>
+                    <p class="text-muted small">Đăng nhập để mua sắm và quản lý đơn hàng</p>
                 </div>
 
                 @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(""))
                 {
-                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-3 rounded-3">
                         <i class="fas fa-exclamation-circle"></i>
                         <span>@ViewData.ModelState[""]?.Errors.FirstOrDefault()?.ErrorMessage</span>
                     </div>
@@ -29,16 +32,13 @@
                         <label asp-for="Email" class="form-label fw-semibold"></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted"></i></span>
-                            <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                            <input asp-for="Email" class="form-control" placeholder="email@example.com" id="emailInput" />
                         </div>
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <div class="d-flex justify-content-between">
-                            <label asp-for="MatKhau" class="form-label fw-semibold"></label>
-                            <a href="#" class="text-danger small text-decoration-none">Quên mật khẩu?</a>
-                        </div>
+                        <label asp-for="MatKhau" class="form-label fw-semibold"></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
                             <input asp-for="MatKhau" type="password" class="form-control" placeholder="Nhập mật khẩu" id="matKhau" />
@@ -51,7 +51,7 @@
 
                     <div class="mb-4 form-check">
                         <input asp-for="GhiNho" class="form-check-input" type="checkbox" />
-                        <label asp-for="GhiNho" class="form-check-label text-muted">Ghi nhớ đăng nhập</label>
+                        <label asp-for="GhiNho" class="form-check-label text-muted small">Ghi nhớ đăng nhập</label>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">
@@ -59,19 +59,19 @@
                     </button>
                 </form>
 
-                <div class="my-3 text-center text-muted small">— hoặc —</div>
-
-                <div class="p-3 bg-light rounded-3 small text-muted text-center">
-                    <strong>Tài khoản demo:</strong><br />
-                    Email: <code>admin@shop.com</code><br />
-                    Mật khẩu: <code>Admin@123</code>
+                <div class="mt-4 p-3 bg-light border rounded-3 small">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-dark"><i class="fas fa-user-shield text-danger me-1"></i>Tài khoản Quản trị (Admin):</strong>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="fillAdmin()">Điền nhanh</button>
+                    </div>
+                    <div class="text-muted">Email: <code>admin@shop.com</code> | Mật khẩu: <code>Admin@123</code></div>
                 </div>
 
-                <hr class="my-3" />
+                <hr class="my-4" />
 
-                <p class="text-center text-muted mb-0">
+                <p class="text-center text-muted small mb-0">
                     Chưa có tài khoản?
-                    <a href="/TaiKhoan/DangKy" class="text-danger fw-semibold text-decoration-none">Đăng ký miễn phí</a>
+                    <a href="/TaiKhoan/DangKy" class="text-danger fw-bold text-decoration-none">Đăng ký ngay</a>
                 </p>
             </div>
         </div>
@@ -91,6 +91,10 @@
                 inp.type = 'password';
                 icon.classList.replace('fa-eye-slash', 'fa-eye');
             }
+        }
+        function fillAdmin() {
+            document.getElementById('emailInput').value = 'admin@shop.com';
+            document.getElementById('matKhau').value = 'Admin@123';
         }
     </script>
 }

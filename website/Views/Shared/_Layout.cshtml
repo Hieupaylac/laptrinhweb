@@ -1,4 +1,10 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var userId = Context.Session.GetString("UserId");
+    var userName = Context.Session.GetString("UserName");
+    var userRole = Context.Session.GetString("UserRole");
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
@@ -10,164 +16,116 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-    <style>
-        :root {
-            --primary: #e53935;
-            --primary-dark: #b71c1c;
-            --secondary: #ff6f00;
-            --text-dark: #1a1a2e;
-            --text-muted: #6c757d;
-            --bg-light: #f8f9fa;
-            --shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-
-        * { font-family: 'Inter', sans-serif; }
-        body { background-color: #f5f5f5; color: var(--text-dark); }
-
-        /* ===== NAVBAR ===== */
-        .navbar-brand span { color: var(--primary); font-weight: 800; }
-        .navbar-brand .dot { color: var(--secondary); }
-        .top-bar { background: var(--primary); color: white; font-size: 0.8rem; padding: 5px 0; }
-        .main-navbar { background: white; box-shadow: var(--shadow); padding: 12px 0; position: sticky; top: 0; z-index: 1000; }
-        .navbar-nav .nav-link { font-weight: 500; color: var(--text-dark) !important; padding: 8px 16px !important; border-radius: 8px; transition: all 0.2s; }
-        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active { color: var(--primary) !important; background: rgba(229,57,53,0.08); }
-        .search-bar { border-radius: 50px !important; border: 2px solid #eee; padding-left: 20px !important; }
-        .search-bar:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 0.2rem rgba(229,57,53,0.15) !important; }
-        .btn-search { border-radius: 0 50px 50px 0 !important; background: var(--primary); border: none; padding: 8px 20px; }
-        .cart-badge { position: absolute; top: -6px; right: -6px; background: var(--primary); border-radius: 50%; width: 18px; height: 18px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; }
-
-        /* ===== BUTTONS ===== */
-        .btn-primary { background: var(--primary); border-color: var(--primary); border-radius: 8px; font-weight: 500; }
-        .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
-        .btn-outline-primary { color: var(--primary); border-color: var(--primary); border-radius: 8px; }
-        .btn-outline-primary:hover { background: var(--primary); border-color: var(--primary); }
-
-        /* ===== PRODUCT CARD ===== */
-        .product-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: all 0.3s ease; border: none; height: 100%; }
-        .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
-        .product-card .card-img-wrap { overflow: hidden; height: 220px; background: #f8f8f8; display: flex; align-items: center; justify-content: center; }
-        .product-card .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
-        .product-card:hover .card-img-wrap img { transform: scale(1.05); }
-        .product-card .badge-dm { position: absolute; top: 12px; left: 12px; background: var(--primary); color: white; border-radius: 20px; padding: 4px 10px; font-size: 0.72rem; }
-        .product-card .card-body { padding: 16px; }
-        .product-card .card-title { font-weight: 600; font-size: 0.95rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .price-tag { color: var(--primary); font-weight: 700; font-size: 1.1rem; }
-        .btn-add-cart { border-radius: 8px; font-size: 0.85rem; }
-
-        /* ===== SECTION TITLE ===== */
-        .section-title { font-size: 1.5rem; font-weight: 700; position: relative; padding-bottom: 12px; margin-bottom: 24px; }
-        .section-title::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; background: var(--primary); border-radius: 2px; }
-
-        /* ===== CATEGORY CARD ===== */
-        .cat-card { background: white; border-radius: 16px; padding: 24px; text-align: center; box-shadow: var(--shadow); transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit; display: block; }
-        .cat-card:hover { background: var(--primary); color: white; transform: translateY(-4px); }
-        .cat-card i { font-size: 2rem; margin-bottom: 10px; color: var(--primary); transition: color 0.3s; }
-        .cat-card:hover i { color: white; }
-        .cat-card h6 { font-weight: 600; margin: 0; }
-
-        /* ===== HERO BANNER ===== */
-        .hero-section { background: linear-gradient(135deg, #e53935 0%, #b71c1c 50%, #880e1a 100%); color: white; padding: 80px 0; }
-        .hero-section h1 { font-size: 3rem; font-weight: 800; line-height: 1.2; }
-        .hero-section p { font-size: 1.1rem; opacity: 0.9; }
-
-        /* ===== ALERTS ===== */
-        .alert-floating { position: fixed; top: 80px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); animation: slideIn 0.3s ease; }
-        @@keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
-        /* ===== FOOTER ===== */
-        .footer { background: var(--text-dark); color: rgba(255,255,255,0.8); padding: 50px 0 20px; }
-        .footer h5 { color: white; font-weight: 700; margin-bottom: 20px; }
-        .footer a { color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
-        .footer a:hover { color: var(--secondary); }
-        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; margin-top: 30px; color: rgba(255,255,255,0.5); font-size: 0.85rem; }
-
-        /* ===== BREADCRUMB ===== */
-        .page-header { background: white; border-bottom: 1px solid #eee; padding: 15px 0; margin-bottom: 30px; }
-        .breadcrumb { margin: 0; }
-        .breadcrumb-item a { color: var(--primary); text-decoration: none; }
-
-        /* ===== PAGINATION ===== */
-        .page-link { border-radius: 8px !important; margin: 0 2px; color: var(--primary); border-color: #dee2e6; }
-        .page-item.active .page-link { background: var(--primary); border-color: var(--primary); }
-
-        /* ===== FORM ===== */
-        .form-control, .form-select { border-radius: 10px; border: 2px solid #e9ecef; padding: 10px 16px; }
-        .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(229,57,53,0.15); }
-        .auth-card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); padding: 40px; }
-
-        /* ===== SIDEBAR FILTER ===== */
-        .filter-card { background: white; border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
-        .filter-title { font-weight: 700; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #eee; }
-        .cat-link { display: flex; align-items: center; padding: 8px 12px; border-radius: 8px; color: var(--text-dark); text-decoration: none; transition: all 0.2s; }
-        .cat-link:hover, .cat-link.active { background: rgba(229,57,53,0.08); color: var(--primary); font-weight: 600; }
-        .cat-link.active::before { content: '▸ '; }
-
-        @@media (max-width: 768px) {
-            .hero-section h1 { font-size: 2rem; }
-            .product-card .card-img-wrap { height: 180px; }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
 </head>
 <body>
     <!-- Top Bar -->
     <div class="top-bar">
-        <div class="container d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-phone-alt me-2"></i>Hotline: 1800 1234 | <i class="fas fa-envelope me-2 ms-2"></i>support@shopvn.com</span>
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>
-                @if (Context.Session.GetString("UserId") != null)
+                <i class="fas fa-phone-alt me-1"></i> Hotline: <strong>1800 1234</strong>
+                <span class="mx-2 d-none d-sm-inline">|</span>
+                <span class="d-none d-sm-inline"><i class="fas fa-truck me-1"></i> Miễn phí giao hàng đơn từ 500K</span>
+            </span>
+            <span class="d-flex align-items-center gap-2">
+                @if (userId != null)
                 {
-                    <i class="fas fa-user me-1"></i>@Context.Session.GetString("UserName")
-                    <a href="/TaiKhoan/DangXuat" class="text-white ms-2"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                    <span>Xin chào, <strong>@userName</strong></span>
+                    @if (userRole == "Admin")
+                    {
+                        <span class="badge bg-danger">Admin</span>
+                        <a href="/Admin" class="fw-semibold text-warning"><i class="fas fa-sliders-h me-1"></i>Quản trị</a>
+                    }
+                    <span>|</span>
+                    <a href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1"></i>Tài khoản</a>
+                    <span>|</span>
+                    <a href="/TaiKhoan/DangXuat"><i class="fas fa-sign-out-alt me-1"></i>Đăng xuất</a>
                 }
                 else
                 {
-                    <a href="/TaiKhoan/DangNhap" class="text-white"><i class="fas fa-sign-in-alt me-1"></i>Đăng nhập</a>
-                    <span class="mx-2">|</span>
-                    <a href="/TaiKhoan/DangKy" class="text-white"><i class="fas fa-user-plus me-1"></i>Đăng ký</a>
+                    <a href="/TaiKhoan/DangNhap"><i class="fas fa-sign-in-alt me-1"></i>Đăng nhập</a>
+                    <span>|</span>
+                    <a href="/TaiKhoan/DangKy"><i class="fas fa-user-plus me-1"></i>Đăng ký</a>
                 }
             </span>
         </div>
     </div>
 
     <!-- Main Navbar -->
-    <nav class="main-navbar">
-        <div class="container d-flex align-items-center gap-3">
+    <nav class="navbar navbar-expand-lg main-navbar">
+        <div class="container gap-3">
             <!-- Logo -->
-            <a class="navbar-brand me-3" href="/" style="text-decoration:none; white-space:nowrap;">
-                <span style="font-size:1.6rem;">🛒 Shop<span class="dot">VN</span></span>
+            <a class="brand-logo" href="/">
+                <span class="brand-icon"><i class="fas fa-shopping-bag"></i></span>
+                <span>Shop<span class="accent">VN</span></span>
             </a>
 
-            <!-- Search -->
-            <form class="d-flex flex-grow-1" action="/SanPham" method="get">
-                <input class="form-control search-bar" type="search" name="tuKhoa" placeholder="🔍 Tìm kiếm sản phẩm..." value="@Context.Request.Query["tuKhoa"]" />
-                <button class="btn btn-search text-white" type="submit"><i class="fas fa-search"></i></button>
-            </form>
-
-            <!-- Nav links -->
-            <ul class="navbar-nav flex-row gap-1 d-none d-lg-flex">
-                <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Trang chủ</a></li>
-                <li class="nav-item"><a class="nav-link" href="/SanPham"><i class="fas fa-box me-1"></i>Sản phẩm</a></li>
-                <li class="nav-item"><a class="nav-link" href="/DanhMuc"><i class="fas fa-th-large me-1"></i>Danh mục</a></li>
-                <li class="nav-item">
-                    <a class="nav-link position-relative" href="/GioHang">
-                        <i class="fas fa-shopping-cart"></i>
-                        <span class="cart-badge text-white" id="cartCount">0</span>
-                    </a>
-                </li>
-                @if (Context.Session.GetString("UserId") != null)
-                {
-                    <li class="nav-item"><a class="nav-link" href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1"></i>Tài khoản</a></li>
-                }
-            </ul>
-
-            <!-- Mobile menu -->
-            <div class="d-flex d-lg-none gap-2">
-                <a href="/GioHang" class="btn btn-sm btn-outline-danger position-relative">
+            <!-- Mobile actions -->
+            <div class="d-flex align-items-center gap-2 d-lg-none ms-auto">
+                <a href="/GioHang" class="btn-cart-nav" aria-label="Giỏ hàng">
                     <i class="fas fa-shopping-cart"></i>
-                    <span class="cart-badge text-white" id="cartCountMobile">0</span>
+                    <span class="cart-badge" id="cartCountMobile">0</span>
                 </a>
+                <button class="navbar-toggler border-0 bg-light rounded-3 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <!-- Search -->
+                <form class="d-flex flex-grow-1 my-2 my-lg-0 mx-lg-3 search-group" action="/SanPham" method="get">
+                    <input class="form-control" type="search" name="tuKhoa" placeholder="Tìm điện thoại, laptop, phụ kiện..." value="@Context.Request.Query["tuKhoa"]" />
+                    <button class="btn btn-search" type="submit" aria-label="Tìm kiếm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+                <!-- Nav links -->
+                <ul class="navbar-nav align-items-lg-center gap-1 ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Home" ? "active" : "")" href="/">
+                            <i class="fas fa-home me-1"></i>Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "SanPham" ? "active" : "")" href="/SanPham">
+                            <i class="fas fa-box-open me-1"></i>Sản phẩm
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "DanhMuc" ? "active" : "")" href="/DanhMuc">
+                            <i class="fas fa-th-large me-1"></i>Danh mục
+                        </a>
+                    </li>
+                    @if (userRole == "Admin")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-danger @(currentController == "Admin" ? "active" : "")" href="/Admin">
+                                <i class="fas fa-shield-alt me-1"></i>Quản trị
+                            </a>
+                        </li>
+                    }
+                    <li class="nav-item d-none d-lg-block ms-1">
+                        <a class="btn-cart-nav" href="/GioHang" title="Giỏ hàng">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    @if (userId != null)
+                    {
+                        <li class="nav-item dropdown d-lg-none">
+                            <a class="nav-link" href="/TaiKhoan/ThongTin"><i class="fas fa-user-circle me-1"></i>Tài khoản (@userName)</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item d-none d-lg-block ms-1">
+                            <a class="btn btn-outline-primary btn-sm px-3 py-2" href="/TaiKhoan/DangNhap">Đăng nhập</a>
+                        </li>
+                    }
+                </ul>
             </div>
         </div>
     </nav>
@@ -175,15 +133,15 @@
     <!-- Alert Messages -->
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success alert-floating alert-dismissible" role="alert">
-            @TempData["Success"]
+        <div class="alert alert-success alert-floating alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger alert-floating alert-dismissible" role="alert">
-            @TempData["Error"]
+        <div class="alert alert-danger alert-floating alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
@@ -198,43 +156,43 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5>🛒 ShopVN</h5>
-                    <p>Website bán hàng trực tuyến uy tín hàng đầu Việt Nam. Chúng tôi cam kết mang đến sản phẩm chất lượng, giá tốt nhất.</p>
+                    <h5><i class="fas fa-shopping-bag text-danger me-2"></i>ShopVN</h5>
+                    <p class="small">Hệ thống bán hàng trực tuyến đồ công nghệ, thời trang và gia dụng chính hãng với mức giá cạnh tranh cùng dịch vụ hậu mãi chu đáo.</p>
                     <div class="d-flex gap-2 mt-3">
-                        <a href="#" class="btn btn-sm btn-outline-light"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="btn btn-sm btn-outline-light"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-3"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <h5>Danh mục</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="/SanPham?maDanhMuc=1">📱 Điện thoại</a></li>
-                        <li><a href="/SanPham?maDanhMuc=2">💻 Laptop</a></li>
-                        <li><a href="/SanPham?maDanhMuc=3">🎧 Phụ kiện</a></li>
-                        <li><a href="/SanPham?maDanhMuc=4">👗 Thời trang</a></li>
-                        <li><a href="/SanPham?maDanhMuc=5">🏠 Gia dụng</a></li>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="/SanPham?maDanhMuc=1">Điện thoại</a></li>
+                        <li><a href="/SanPham?maDanhMuc=2">Laptop</a></li>
+                        <li><a href="/SanPham?maDanhMuc=3">Phụ kiện</a></li>
+                        <li><a href="/SanPham?maDanhMuc=4">Thời trang</a></li>
+                        <li><a href="/SanPham?maDanhMuc=5">Gia dụng</a></li>
                     </ul>
                 </div>
-                <div class="col-md-3">
-                    <h5>Hỗ trợ</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="#">Chính sách đổi trả</a></li>
-                        <li><a href="#">Hướng dẫn mua hàng</a></li>
-                        <li><a href="#">Chính sách bảo mật</a></li>
-                        <li><a href="#">Liên hệ hỗ trợ</a></li>
+                <div class="col-6 col-md-3">
+                    <h5>Tài khoản & Hỗ trợ</h5>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="/TaiKhoan/DangNhap">Đăng nhập</a></li>
+                        <li><a href="/TaiKhoan/DangKy">Đăng ký thành viên</a></li>
+                        <li><a href="/GioHang">Giỏ hàng của tôi</a></li>
+                        <li><a href="/SanPham">Tất cả sản phẩm</a></li>
                     </ul>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 small">
                     <h5>Liên hệ</h5>
-                    <p><i class="fas fa-map-marker-alt me-2 text-danger"></i>123 Nguyễn Du, Q.1, TP.HCM</p>
-                    <p><i class="fas fa-phone me-2 text-danger"></i>1800 1234 (Miễn phí)</p>
-                    <p><i class="fas fa-envelope me-2 text-danger"></i>support@shopvn.com</p>
-                    <p><i class="fas fa-clock me-2 text-danger"></i>8:00 - 22:00 mỗi ngày</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-danger"></i>300A Nguyễn Tất Thành, Q.4, TP.HCM</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2 text-danger"></i>1800 1234 (Miễn phí)</p>
+                    <p class="mb-2"><i class="fas fa-envelope me-2 text-danger"></i>support@shopvn.com</p>
+                    <p class="mb-0"><i class="fas fa-clock me-2 text-danger"></i>8:00 - 22:00 hằng ngày</p>
                 </div>
             </div>
             <div class="footer-bottom text-center">
-                <p class="mb-0">© 2024 ShopVN. Bảo lưu mọi quyền. | Developed with ❤️ for NTTU</p>
+                <p class="mb-0">© @DateTime.Now.Year ShopVN — Đồ án Lập Trình Web ASP.NET Core MVC & SQL Server.</p>
             </div>
         </div>
     </footer>
@@ -243,48 +201,46 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Cập nhật số lượng giỏ hàng
         function updateCartCount() {
             fetch('/GioHang/GetCount')
                 .then(r => r.json())
                 .then(data => {
-                    const els = document.querySelectorAll('#cartCount, #cartCountMobile');
-                    els.forEach(el => el.textContent = data.count || 0);
+                    document.querySelectorAll('#cartCount, #cartCountMobile')
+                        .forEach(el => el.textContent = data.count || 0);
                 })
-                .catch(() => {});
+                .catch(() => { });
         }
         updateCartCount();
 
-        // Thêm vào giỏ hàng qua AJAX
         function themVaoGio(maSanPham, soLuong = 1) {
             fetch('/GioHang/Them', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `maSanPham=${maSanPham}&soLuong=${soLuong}`
             })
             .then(r => r.json())
             .then(data => {
                 if (data.success) {
                     showToast(data.message, 'success');
-                    const els = document.querySelectorAll('#cartCount, #cartCountMobile');
-                    els.forEach(el => el.textContent = data.soLuongGio);
+                    document.querySelectorAll('#cartCount, #cartCountMobile')
+                        .forEach(el => el.textContent = data.soLuongGio);
                 } else {
-                    showToast(data.message, 'danger');
+                    showToast(data.message || 'Không thể thêm sản phẩm', 'danger');
                 }
-            });
+            })
+            .catch(() => showToast('Đã có lỗi xảy ra khi thêm vào giỏ!', 'danger'));
         }
 
         function showToast(msg, type = 'success') {
             const existing = document.querySelector('.alert-floating');
             if (existing) existing.remove();
             const el = document.createElement('div');
-            el.className = `alert alert-${type} alert-floating alert-dismissible`;
-            el.innerHTML = `${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            el.className = `alert alert-${type} alert-floating alert-dismissible fade show`;
+            el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
             document.body.appendChild(el);
-            setTimeout(() => el.remove(), 3000);
+            setTimeout(() => { if (el) el.remove(); }, 3500);
         }
 
-        // Tự đóng alert sau 4s
         setTimeout(() => {
             document.querySelectorAll('.alert-floating').forEach(el => {
                 const bs = bootstrap.Alert.getOrCreateInstance(el);

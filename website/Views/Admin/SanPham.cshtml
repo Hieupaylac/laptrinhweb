@@ -1,0 +1,173 @@
+@model List<website.Models.SanPham>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+    var danhMucs = ViewBag.DanhMucs as List<website.Models.DanhMuc> ?? new();
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <partial name="_AdminNav" />
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Quản lý sản phẩm (@Model.Count)</h3>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    <i class="fas fa-plus me-1"></i> Thêm sản phẩm
+                </button>
+            </div>
+
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th>Giá</th>
+                                <th>Kho</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sp in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
+                                             alt="@sp.TenSanPham"
+                                             class="rounded-3 border"
+                                             style="width:56px;height:56px;object-fit:cover;"
+                                             onerror="this.src='/images/no-image.svg'" />
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@sp.TenSanPham</div>
+                                        <small class="text-muted">#@sp.MaSanPham</small>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">@sp.TenDanhMuc</span></td>
+                                    <td class="text-danger fw-bold">@sp.GiaFormatted</td>
+                                    <td>@sp.SoLuong</td>
+                                    <td>
+                                        <span class="badge @(sp.TrangThai ? "bg-success" : "bg-secondary")">
+                                            @(sp.TrangThai ? "Hiển thị" : "Ẩn")
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                onclick='openEditModal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(sp)))'>
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form asp-action="XoaSanPham" asp-controller="Admin" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xác nhận xóa/ẩn sản phẩm này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@sp.MaSanPham" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm / Sửa sản phẩm -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <form asp-action="LuuSanPham" asp-controller="Admin" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Thêm sản phẩm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="MaSanPham" id="spId" value="0" />
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tên sản phẩm *</label>
+                            <input type="text" name="TenSanPham" id="spTen" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục *</label>
+                            <select name="MaDanhMuc" id="spDanhMuc" class="form-select" required>
+                                @foreach (var dm in danhMucs)
+                                {
+                                    <option value="@dm.MaDanhMuc">@dm.TenDanhMuc</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giá (VNĐ) *</label>
+                            <input type="number" name="Gia" id="spGia" class="form-control" min="0" step="1000" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Số lượng *</label>
+                            <input type="number" name="SoLuong" id="spSoLuong" class="form-control" min="0" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Trạng thái</label>
+                            <select name="TrangThai" id="spTrangThai" class="form-select">
+                                <option value="true">Hiển thị</option>
+                                <option value="false">Ẩn</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Upload hình ảnh mới (lưu vào wwwroot/images)</label>
+                            <input type="file" name="hinhAnhFile" class="form-control" accept="image/*" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hoặc đường dẫn ảnh</label>
+                            <input type="text" name="HinhAnh" id="spHinhAnh" class="form-control" placeholder="/images/ten-anh.jpg" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mô tả</label>
+                            <textarea name="MoTa" id="spMoTa" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const modal = new bootstrap.Modal(document.getElementById('productModal'));
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Thêm sản phẩm mới';
+            document.getElementById('spId').value = 0;
+            document.getElementById('spTen').value = '';
+            document.getElementById('spGia').value = 0;
+            document.getElementById('spSoLuong').value = 10;
+            document.getElementById('spHinhAnh').value = '';
+            document.getElementById('spMoTa').value = '';
+            document.getElementById('spTrangThai').value = 'true';
+            modal.show();
+        }
+        function openEditModal(sp) {
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa sản phẩm';
+            document.getElementById('spId').value = sp.MaSanPham;
+            document.getElementById('spTen').value = sp.TenSanPham;
+            document.getElementById('spDanhMuc').value = sp.MaDanhMuc;
+            document.getElementById('spGia').value = sp.Gia;
+            document.getElementById('spSoLuong').value = sp.SoLuong;
+            document.getElementById('spHinhAnh').value = sp.HinhAnh || '';
+            document.getElementById('spMoTa').value = sp.MoTa || '';
+            document.getElementById('spTrangThai').value = sp.TrangThai ? 'true' : 'false';
+            modal.show();
+        }
+    </script>
+}

@@ -1,0 +1,100 @@
+@model website.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Quản trị hệ thống";
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <partial name="_AdminNav" />
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">Bảng điều khiển Admin</h3>
+                    <p class="text-muted small mb-0">Quản lý sản phẩm, danh mục, đơn hàng và tài khoản khách hàng</p>
+                </div>
+                <a href="/Admin/SanPham" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Quản lý sản phẩm
+                </a>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted mb-1">Sản phẩm</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.TongSanPham</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted mb-1">Danh mục</div>
+                        <div class="fs-3 fw-bold text-warning">@Model.TongDanhMuc</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted mb-1">Đơn hàng</div>
+                        <div class="fs-3 fw-bold text-success">@Model.TongDonHang</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted mb-1">Tài khoản</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.TongNguoiDung</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Tổng doanh thu (không tính đơn hủy)</div>
+                        <div class="fs-2 fw-bold text-danger">@Model.TongDoanhThu.ToString("N0") ₫</div>
+                    </div>
+                    <i class="fas fa-coins fa-2x text-warning opacity-75"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Đơn hàng gần đây</h5>
+                    <a href="/Admin/DonHang" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+                </div>
+                @if (!Model.DonHangGanDay.Any())
+                {
+                    <p class="text-muted mb-0">Chưa có đơn hàng nào.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dh in Model.DonHangGanDay)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">#@dh.MaDonHang</td>
+                                        <td>@dh.TenKhachHang</td>
+                                        <td class="small">@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="text-danger fw-bold">@dh.TongTienFormatted</td>
+                                        <td><span class="badge bg-info-subtle text-dark border">@dh.TrangThai</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

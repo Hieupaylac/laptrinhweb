@@ -18,7 +18,8 @@ namespace website.Models
 
         public bool TrangThai { get; set; } = true;
 
-        // Navigation
+        // Navigation / Aggregate
+        public int SoSanPham { get; set; }
         public List<SanPham>? SanPhams { get; set; }
     }
 }
