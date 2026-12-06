@@ -49,3 +49,5 @@ Thumbs.db
 # Local agent skills
 .agents/
 .agent/
+.claude/
+skills-lock.json
