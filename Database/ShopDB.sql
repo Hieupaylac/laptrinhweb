@@ -132,21 +132,21 @@ INSERT INTO DanhMuc (TenDanhMuc, MoTa, HinhAnh) VALUES
 GO
 
 -- =============================================
--- DỮ LIỆU MẪU - SẢN PHẨM
+-- DỮ LIỆU MẪU - SẢN PHẨM (Giá tham khảo thị trường 12/2026)
 -- =============================================
 INSERT INTO SanPham (MaDanhMuc, TenSanPham, MoTa, Gia, SoLuong, HinhAnh) VALUES
-(1, N'iPhone 15 Pro Max', N'Màn hình 6.7", chip A17 Pro, camera 48MP, pin 4422mAh. Thiết kế titan cao cấp.', 34990000, 50, '/images/iphone15.jpg'),
-(1, N'Samsung Galaxy S24 Ultra', N'Màn hình 6.8" Dynamic AMOLED, camera 200MP, bút S Pen tích hợp.', 29990000, 35, '/images/s24ultra.jpg'),
-(1, N'Xiaomi 14 Pro', N'Màn hình LTPO 6.73", chip Snapdragon 8 Gen 3, camera Leica.', 19990000, 40, '/images/xiaomi14.jpg'),
-(2, N'MacBook Pro M3', N'Chip M3 Pro, RAM 18GB, SSD 512GB, màn hình Liquid Retina XDR 14.2".', 54990000, 20, '/images/macbook-m3.jpg'),
-(2, N'Dell XPS 15', N'Intel Core i9, RAM 32GB, SSD 1TB, màn hình OLED 4K 15.6".', 49990000, 15, '/images/dell-xps.jpg'),
-(2, N'ASUS ROG Zephyrus G14', N'AMD Ryzen 9, RTX 4060, RAM 16GB, màn hình 165Hz. Gaming laptop siêu mỏng.', 32990000, 25, '/images/asus-rog.jpg'),
-(3, N'AirPods Pro 2', N'Chống ồn chủ động ANC, chip H2, chống nước IPX4, âm thanh không gian.', 6490000, 60, '/images/airpods.jpg'),
-(3, N'Chuột Logitech MX Master 3', N'Chuột không dây cao cấp, MagSpeed cuộn vô cực, pin 70 ngày.', 2290000, 80, '/images/mx-master.jpg'),
-(4, N'Áo Polo Nam Cao Cấp', N'Chất liệu cotton pique cao cấp, thoáng mát, phù hợp đi làm và dạo phố.', 450000, 200, '/images/polo-shirt.jpg'),
-(4, N'Giày Sneaker Nike Air Max', N'Đế air êm ái, thiết kế thể thao hiện đại, nhiều màu sắc tùy chọn.', 2990000, 100, '/images/nike-airmax.jpg'),
-(5, N'Nồi Cơm Điện Panasonic 1.8L', N'Công nghệ nấu fuzzy logic, giữ ấm 24h, lòng nồi chống dính.', 1290000, 70, '/images/panasonic-rice.jpg'),
-(5, N'Máy Lọc Không Khí Xiaomi 4', N'CADR 400 m³/h, lọc 3 lớp HEPA, PM2.5 siêu nhạy, điều khiển app.', 3490000, 30, '/images/xiaomi-air.jpg');
+(1, N'iPhone 15 Pro Max', N'Màn hình 6.7 inch, chip A17 Pro, camera 48MP, pin 4422mAh. Thiết kế titan cao cấp.', 22990000, 50, '/images/iphone15.jpg'),
+(1, N'Samsung Galaxy S24 Ultra', N'Màn hình 6.8 inch Dynamic AMOLED 2X, camera 200MP, bút S Pen tích hợp.', 21490000, 35, '/images/s24ultra.jpg'),
+(1, N'Xiaomi 14 Pro', N'Màn hình LTPO 6.73 inch, chip Snapdragon 8 Gen 3, ống kính Leica đỉnh cao.', 16490000, 40, '/images/xiaomi14.jpg'),
+(2, N'MacBook Pro M3', N'Chip Apple M3 Pro, RAM 18GB, SSD 512GB, màn hình Liquid Retina XDR 14.2 inch.', 36990000, 20, '/images/macbook-m3.jpg'),
+(2, N'Dell XPS 15', N'Intel Core i9, RAM 32GB, SSD 1TB, màn hình OLED 4K 15.6 inch.', 42990000, 15, '/images/dell-xps.jpg'),
+(2, N'ASUS ROG Zephyrus G14', N'AMD Ryzen 9, RTX 4060, RAM 16GB, màn hình 165Hz. Gaming laptop siêu mỏng nhẹ.', 38990000, 25, '/images/asus-rog.jpg'),
+(3, N'Tai nghe AirPods Pro 2', N'Chống ồn chủ động ANC, chip H2, chống nước IPX4, âm thanh không gian đa chiều.', 5090000, 60, '/images/airpods.jpg'),
+(3, N'Chuột Logitech MX Master 3', N'Chuột không dây công thái học, nút cuộn MagSpeed, sạc Type-C dùng 70 ngày.', 2190000, 80, '/images/mx-master.jpg'),
+(4, N'Áo Polo Nam Classic', N'Chất liệu cotton pique cao cấp, co giãn thoải mái, thoáng mát, phong cách lịch lãm.', 390000, 200, '/images/polo-shirt.jpg'),
+(4, N'Giày Sneaker Thể Thao', N'Đế air êm ái đàn hồi tốt, vải dệt thoáng khí, kiểu dáng trẻ trung hiện đại.', 2490000, 100, '/images/nike-airmax.jpg'),
+(5, N'Nồi Cơm Điện Cao Tần 1.8L', N'Công nghệ nấu IH giữ nhiệt, lòng nồi chống dính tráng ceramic, 12 chế độ nấu.', 3890000, 70, '/images/panasonic-rice.jpg'),
+(5, N'Máy Lọc Không Khí Smart Air', N'Màng lọc HEPA 3 lớp lọc bụi mịn PM2.5, khử mùi hiệu quả, kết nối điều khiển qua app.', 3690000, 30, '/images/xiaomi-air.jpg');
 GO
 
 -- =============================================

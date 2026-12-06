@@ -29,6 +29,7 @@
                         <div class="card-img-wrap">
                             <span class="badge-dm">@dm.SoSanPham sản phẩm</span>
                             <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
+                                 asp-append-version="true"
                                  alt="@dm.TenDanhMuc"
                                  onerror="this.src='/images/no-image.svg'" />
                         </div>

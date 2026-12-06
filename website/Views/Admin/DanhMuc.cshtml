@@ -36,6 +36,7 @@
                                 <tr>
                                     <td>
                                         <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
+                                             asp-append-version="true"
                                              alt="@dm.TenDanhMuc"
                                              class="rounded-3 border"
                                              style="width:56px;height:56px;object-fit:cover;"

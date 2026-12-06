@@ -237,6 +237,14 @@
             })
             .then(r => r.json())
             .then(data => {
+                if (data.requireLogin) {
+                    showToast(data.message || 'Vui lòng đăng nhập để mua hàng.', 'warning');
+                    if (btnEl) { btnEl.innerHTML = origHtml; btnEl.disabled = false; }
+                    setTimeout(() => {
+                        window.location.href = data.loginUrl || '/TaiKhoan/DangNhap';
+                    }, 700);
+                    return;
+                }
                 if (data.success) {
                     showToast(data.message, 'success');
                     document.querySelectorAll('#cartCount, #cartCountMobile')

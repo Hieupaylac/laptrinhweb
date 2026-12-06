@@ -25,6 +25,7 @@
             <div class="col-md-5">
                 <div class="rounded-4 overflow-hidden bg-light border">
                     <img src="@(string.IsNullOrWhiteSpace(Model.HinhAnh) ? "/images/no-image.svg" : Model.HinhAnh)"
+                         asp-append-version="true"
                          alt="@Model.TenSanPham"
                          class="img-fluid w-100"
                          style="height:400px; object-fit:cover;"
@@ -124,6 +125,7 @@
                                 <div class="card-img-wrap">
                                     <span class="badge-dm">@sp.TenDanhMuc</span>
                                     <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
+                                         asp-append-version="true"
                                          alt="@sp.TenSanPham"
                                          onerror="this.src='/images/no-image.svg'" />
                                 </div>
@@ -161,8 +163,24 @@
             fetch('/GioHang/Them', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `maSanPham=${maSanPham}&soLuong=${qty}`
-            }).then(() => window.location.href = '/GioHang/ThanhToan');
+                body: `maSanPham=${encodeURIComponent(maSanPham)}&soLuong=${encodeURIComponent(qty)}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.requireLogin) {
+                    showToast(data.message || 'Vui lòng đăng nhập để mua hàng.', 'warning');
+                    setTimeout(() => {
+                        window.location.href = data.loginUrl || '/TaiKhoan/DangNhap';
+                    }, 700);
+                    return;
+                }
+                if (data.success) {
+                    window.location.href = '/GioHang/ThanhToan';
+                } else {
+                    showToast(data.message || 'Không thể mua sản phẩm này.', 'danger');
+                }
+            })
+            .catch(() => showToast('Đã có lỗi xảy ra!', 'danger'));
         }
     </script>
 }

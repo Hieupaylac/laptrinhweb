@@ -54,6 +54,7 @@
                         </div>
                         <a href="/SanPham/ChiTiet/@noiBat.MaSanPham" class="d-block">
                             <img src="@(string.IsNullOrWhiteSpace(noiBat.HinhAnh) ? "/images/no-image.svg" : noiBat.HinhAnh)"
+                                 asp-append-version="true"
                                  alt="@noiBat.TenSanPham"
                                  onerror="this.src='/images/no-image.svg'" />
                         </a>
@@ -141,6 +142,7 @@
                 <div class="col-6 col-md-4 col-lg">
                     <a href="/DanhMuc/SanPham/@dm.MaDanhMuc" class="cat-tile">
                         <img src="@(string.IsNullOrWhiteSpace(dm.HinhAnh) ? "/images/no-image.svg" : dm.HinhAnh)"
+                             asp-append-version="true"
                              alt="@dm.TenDanhMuc"
                              loading="lazy"
                              onerror="this.src='/images/no-image.svg'" />
@@ -173,6 +175,7 @@
                             <div class="card-img-wrap">
                                 <span class="badge-dm">@sp.TenDanhMuc</span>
                                 <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
+                                     asp-append-version="true"
                                      alt="@sp.TenSanPham"
                                      loading="lazy"
                                      onerror="this.src='/images/no-image.svg'" />

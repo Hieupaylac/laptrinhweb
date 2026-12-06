@@ -35,9 +35,27 @@ namespace website.Controllers
             HttpContext.Session.SetString(GIO_HANG_KEY, JsonSerializer.Serialize(items));
         }
 
+        private bool IsLoggedIn() => HttpContext.Session.GetString("UserId") != null;
+
+        private string GetSafeReturnUrl(string? fallbackUrl = null)
+        {
+            var referer = Request.Headers["Referer"].ToString();
+            if (Uri.TryCreate(referer, UriKind.Absolute, out var uri)
+                && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase))
+            {
+                return uri.PathAndQuery;
+            }
+            return fallbackUrl ?? "/";
+        }
+
         // GET: /GioHang
         public IActionResult Index()
         {
+            if (!IsLoggedIn())
+            {
+                TempData["Error"] = "Vui lòng đăng nhập để xem giỏ hàng và mua sắm.";
+                return RedirectToAction("DangNhap", "TaiKhoan", new { returnUrl = "/GioHang" });
+            }
             return View(new GioHangViewModel { Items = LayGioHang() });
         }
 
@@ -45,6 +63,18 @@ namespace website.Controllers
         [HttpPost]
         public async Task<IActionResult> Them(int maSanPham, int soLuong = 1)
         {
+            if (!IsLoggedIn())
+            {
+                var returnUrl = GetSafeReturnUrl($"/SanPham/ChiTiet/{maSanPham}");
+                return Json(new
+                {
+                    success = false,
+                    requireLogin = true,
+                    loginUrl = Url.Action("DangNhap", "TaiKhoan", new { returnUrl }),
+                    message = "Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng."
+                });
+            }
+
             if (soLuong <= 0)
                 return Json(new { success = false, message = "Số lượng phải lớn hơn 0." });
 
@@ -99,6 +129,7 @@ namespace website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CapNhat(int maSanPham, int soLuong)
         {
+            if (!IsLoggedIn()) return RedirectToAction("DangNhap", "TaiKhoan", new { returnUrl = "/GioHang" });
             var gioHang = LayGioHang();
             var item = gioHang.FirstOrDefault(i => i.MaSanPham == maSanPham);
             if (item != null)
@@ -140,6 +171,7 @@ namespace website.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Xoa(int maSanPham)
         {
+            if (!IsLoggedIn()) return RedirectToAction("DangNhap", "TaiKhoan", new { returnUrl = "/GioHang" });
             var gioHang = LayGioHang();
             var item = gioHang.FirstOrDefault(i => i.MaSanPham == maSanPham);
             if (item != null) gioHang.Remove(item);
@@ -264,6 +296,7 @@ namespace website.Controllers
         // GET: /GioHang/GetCount (AJAX)
         public IActionResult GetCount()
         {
+            if (!IsLoggedIn()) return Json(new { count = 0 });
             return Json(new { count = LayGioHang().Count });
         }
 

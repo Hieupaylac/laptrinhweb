@@ -106,6 +106,7 @@
                                     <div class="card-img-wrap">
                                         <span class="badge-dm">@sp.TenDanhMuc</span>
                                         <img src="@(string.IsNullOrWhiteSpace(sp.HinhAnh) ? "/images/no-image.svg" : sp.HinhAnh)"
+                                             asp-append-version="true"
                                              alt="@sp.TenSanPham"
                                              onerror="this.src='/images/no-image.svg'" />
                                     </div>
